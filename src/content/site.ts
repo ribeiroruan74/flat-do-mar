@@ -46,7 +46,7 @@ export const site = {
   name: "Flat do Mar",
   condo: "Makia Beach",
   condoFullName: "Makia Beach Experience",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://flatdomar.com.br",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://flat-do-mar.vercel.app",
   region: "Muro Alto, Ipojuca – Pernambuco",
   airbnbUrl: "https://www.airbnb.com.br/h/flatdomarmakiabeach",
   bookingUrl: "https://www.booking.com/Share-dZrDpD",

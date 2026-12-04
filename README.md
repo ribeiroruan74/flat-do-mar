@@ -90,6 +90,8 @@ As 8 fotografias são as do anúncio oficial no Airbnb (anfitriã Eliane), baixa
 
 ## 5. Publicar
 
+**Publicado em:** https://flat-do-mar.vercel.app (Vercel, equipe ReelHook, projeto `flat-do-mar`, ligado a este repositório — cada push na `main` publica automaticamente).
+
 O build gera um site 100% estático em `out/`, publicável em qualquer hospedagem.
 
 **Vercel (recomendado)**
