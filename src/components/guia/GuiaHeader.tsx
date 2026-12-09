@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MessageCircle } from "lucide-react";
+import { anfitrioes } from "@/content/guia";
 
 export const desktopNav = [
   { href: "#hoje", label: "Hoje" },
@@ -35,7 +36,7 @@ export function GuiaHeader() {
           Flat do Mar
         </a>
         <nav aria-label="Seções do guia" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
+          <ul className="flex items-center gap-6 xl:gap-7">
             {desktopNav.map((i) => (
               <li key={i.href}>
                 <a href={i.href} className="whitespace-nowrap text-[0.86rem] font-medium opacity-80 transition-opacity hover:opacity-100">
@@ -45,11 +46,23 @@ export function GuiaHeader() {
             ))}
           </ul>
         </nav>
-        <a href="/" className="inline-flex min-h-11 items-center gap-2 text-[0.86rem] font-medium opacity-80 transition-opacity hover:opacity-100">
-          <ArrowLeft aria-hidden className="size-4" strokeWidth={1.7} />
-          <span className="hidden sm:inline">Site do flat</span>
-          <span className="sm:hidden">Site</span>
-        </a>
+        <div className="flex items-center gap-1 sm:gap-4">
+          <a
+            href={`https://wa.me/${anfitrioes.whatsapp}?text=${encodeURIComponent(anfitrioes.mensagem)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[0.84rem] font-medium transition-colors ${solid ? "bg-sea text-paper hover:bg-sea-ink" : "bg-paper/15 backdrop-blur-sm hover:bg-paper/25"}`}
+          >
+            <MessageCircle aria-hidden className="size-4" strokeWidth={1.7} />
+            <span className="hidden sm:inline">Falar com os anfitriões</span>
+            <span className="sm:hidden">Anfitriões</span>
+            <span className="sr-only"> pelo WhatsApp (abre em nova aba)</span>
+          </a>
+          <a href="/" aria-label="Voltar ao site do flat" className="hidden min-h-11 items-center gap-2 text-[0.86rem] font-medium opacity-80 transition-opacity hover:opacity-100 md:inline-flex">
+            <ArrowLeft aria-hidden className="size-4" strokeWidth={1.7} />
+            Site
+          </a>
+        </div>
       </div>
     </header>
   );

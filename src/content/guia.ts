@@ -60,8 +60,18 @@ export type Place = {
   pendencias?: string[];
 };
 
-export type VenueGroup = "emporio" | "muro-alto" | "centrinho";
-export type VenueType = "Frutos do mar" | "Regional" | "Italiana" | "Pizzaria" | "Hamburgueria" | "Cafés e lanches" | "Sorvetes e açaí" | "Bar e boteco" | "Restaurante de hotel";
+export type VenueGroup = "emporio" | "muro-alto" | "villa" | "especiais" | "centrinho";
+export type VenueType = "Frutos do mar" | "Regional" | "Italiana" | "Japonesa" | "Pizzaria" | "Hamburgueria" | "Cafés e lanches" | "Sorvetes e açaí" | "Bar e boteco" | "Beach club" | "Restaurante de hotel";
+
+/**
+ * Situação interna de cada casa (não aparece como rótulo técnico no site):
+ * - confirmado: funcionamento, endereço e acesso verificados
+ * - parcial: existe e funciona, mas falta validar algo (horário, contato…)
+ * - condicionado: recebe visitantes mediante reserva, day use ou programação específica
+ * - nao-confirmado: aparece só em estado de consulta ("consulte antes")
+ * - fechado: não aparece como opção ativa
+ */
+export type VenueStatus = "confirmado" | "parcial" | "condicionado" | "nao-confirmado" | "fechado";
 
 export type Venue = Place & {
   grupo: VenueGroup;
@@ -73,8 +83,14 @@ export type Venue = Place & {
   horario?: Confirmavel<string>;
   telefone?: Confirmavel<string>;
   whatsapp?: Confirmavel<string>;
-  /** fechado segundo a fonte consultada: o card vai para o fim, com aviso */
-  fechado?: boolean;
+  status: VenueStatus;
+  /** selo curto exibido no card (ex.: "Mediante reserva") */
+  selo?: string;
+  /** link de reserva oficial */
+  reserva?: string;
+  /** mostrar no mapa? (desligado quando a localização não está confirmada) */
+  noMapa?: boolean;
+  foto?: GuidePhoto;
 };
 
 const VERIFICADO_EM = "09/12/2026";
@@ -112,7 +128,14 @@ export const guidePhotos = {
   carneiros: gp("guia-carneiros", 1600, 1067, "Igrejinha branca de São Benedito à beira-mar, entre coqueiros, na Praia dos Carneiros", "Robson Romeiro", "CC BY-SA 4.0", "Igreja de São Benedito - Praia dos Carneiros.jpg"),
   moqueca: gp("guia-moqueca", 1600, 753, "Moqueca de frutos do mar servida em panela, com arroz, pirão e farofa em cumbucas de barro", "Just a Brazilian man", "CC BY 2.0", "Moqueca de frutos do mar (seafood stew, Brazilian style) (51338403464).jpg", true),
   spa: gp("guia-spa", 1600, 1067, "Sala de massagem serena, com macas brancas, piso de madeira e luz suave entrando pelas janelas", "Basile Morin", "CC BY-SA 4.0", "Spa massage parlor in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg", true),
-  /* Fotos próprias do Flat do Mar (anúncio dos anfitriões) */
+  /* Fotos próprias do Flat do Mar e do Makia (anúncio do Flat do Mar no Booking.com e no Airbnb) */
+  piscinaCabana: { src: "makia-piscina-cabana", widths: [640, 1024], width: 1024, height: 681, alt: "Piscina do Makia Beach Experience com cabana de descanso e os blocos do condomínio ao fundo" } as GuidePhoto,
+  piscinaAmpla: { src: "makia-piscina-ampla", widths: [640, 1024], width: 1024, height: 768, alt: "Piscina ampla do Makia cercada de espreguiçadeiras e guarda-sóis" } as GuidePhoto,
+  rooftop: { src: "makia-rooftop", widths: [640, 1024], width: 1024, height: 768, alt: "Rooftop do Makia com lounge de madeira, sofás e vista aberta para a região" } as GuidePhoto,
+  placa: { src: "makia-entrada-placa", widths: [640, 1024], width: 1024, height: 768, alt: "Totem do Makia Beach Experience no jardim da entrada" } as GuidePhoto,
+  restauranteMakia: { src: "makia-restaurante", widths: [640, 1024], width: 1024, height: 768, alt: "Salão do restaurante dentro do Makia, com mesas de madeira e luminárias de palha" } as GuidePhoto,
+  varandaVista: { src: "flat-varanda-vista", widths: [640, 810], width: 810, height: 1080, alt: "Varanda do Flat do Mar com mesa, cadeiras e vista para o condomínio" } as GuidePhoto,
+  quarto: { src: "flat-quarto-booking", widths: [640, 1024, 1200], width: 1200, height: 900, alt: "Quarto do Flat do Mar com cama de casal e luz natural" } as GuidePhoto,
   varanda: { src: "flat-varanda", widths: [640, 960], width: 960, height: 1280, alt: "Varanda do Flat do Mar" } as GuidePhoto,
   makiaPiscina: { src: "makia-piscina", widths: [640, 1024], width: 1024, height: 681, alt: "Piscina do Makia Beach Experience" } as GuidePhoto,
 } satisfies Record<string, GuidePhoto>;
@@ -147,6 +170,15 @@ export const onze = {
   destaques: ["Café da manhã diariamente", "Consulte o restaurante para horários, cardápio e valores"],
   whatsapp: "5581993528581",
   whatsappLabel: "+55 81 99352-8581",
+  foto: { src: "makia-restaurante", widths: [640, 1024], width: 1024, height: 768, alt: "Salão do restaurante dentro do Makia, com mesas de madeira e luminárias de palha" } as GuidePhoto,
+  pendencias: ["Confirmar que a foto do restaurante do Makia (anúncio no Booking) é do Onze"],
+};
+
+/** Contato dos anfitriões (WhatsApp direto). */
+export const anfitrioes = {
+  whatsapp: "5581996509648",
+  whatsappLabel: "+55 81 99650-9648",
+  mensagem: "Olá! Estou hospedado no Flat do Mar e gostaria de tirar uma dúvida.",
 };
 
 export const emporio = {
@@ -158,6 +190,11 @@ export const emporio = {
   produtos: ["Mercado e conveniência", "Padaria", "Frutas e verduras", "Carnes e frios", "Bebidas", "Para cozinhar no flat", "Higiene"],
   extras: "Compras online, com entrega ou retirada conforme disponibilidade — veja no site.",
   url: "https://www.emporiomuroalto.com.br/",
+  /** WhatsApp da loja online (informado pelos anfitriões) */
+  whatsapp: "5581995485308",
+  whatsappLabel: "+55 81 99548-5308",
+  nota: "O Empório Muro Alto e a Villa Muro Alto são complexos diferentes.",
+  avisos: [`Fat Brad Hamburgueria (ao lado do Empório): temporariamente fechado — consulte antes de visitar.`],
   distancia: aPe(351, "anfitriões", "300 a 350 m"),
   mapsQuery: g("Empório Muro Alto"),
   pendencias: ["Confirmar condições de entrega/retirada no site"],
@@ -166,6 +203,8 @@ export const emporio = {
 export const venueGroups: { id: VenueGroup; label: string; titulo: string; intro: string }[] = [
   { id: "emporio", label: "Empório e arredores", titulo: "Empório Muro Alto e arredores", intro: "Tudo a poucos minutos a pé: o Empório e a praça comercial ao lado." },
   { id: "muro-alto", label: "Em Muro Alto", titulo: "Restaurantes em Muro Alto", intro: "Opções na própria estrada de Muro Alto, perto do Makia." },
+  { id: "villa", label: "Villa Muro Alto", titulo: "Uma experiência gastronômica para aproveitar também à noite.", intro: "A Villa Muro Alto, a cerca de 1,2 km, reúne restaurantes e uma gelateria — não confunda com o Empório Muro Alto." },
+  { id: "especiais", label: "Experiências especiais", titulo: "Experiências gastronômicas especiais.", intro: "Restaurantes de hotéis e beach clubs. Muitos só recebem visitantes com reserva ou em programações específicas — consulte antes." },
   { id: "centrinho", label: "Centrinho", titulo: "Centrinho de Porto de Galinhas", intro: "A Vila, a cerca de 9 km de carro — perfeita para a noite." },
 ];
 
@@ -176,59 +215,34 @@ export const venues: Venue[] = [
     nome: "Domingos Restaurante",
     grupo: "emporio",
     tipo: "Frutos do mar",
+    status: "parcial",
     categoria: "gastronomia",
     local: "1º andar do Empório Muro Alto",
     coords: [-8.4467351, -34.9873161],
-    resumo: "Unidade de Muro Alto da casa conhecida na Vila por peixes e frutos do mar em clima romântico.",
+    resumo: "Frutos do mar e gastronomia contemporânea, no primeiro andar do Empório — da mesma casa conhecida na Vila.",
     distancia: aPe(364),
     mapsQuery: g("Domingos Restaurante, Empório Muro Alto"),
     horario: naoConfirmado("Todos os dias, 12h–23h"),
-    telefone: naoConfirmado("(81) 99705-8933"),
-    pendencias: ["Confirmar horário e WhatsApp", "Link do cardápio", "Foto autorizada"],
+    whatsapp: { valor: "5581997058933", confirmado: true, fonte: "WhatsApp divulgado, informado pelos anfitriões em 09/12/2026" },
+    pendencias: ["Reconfirmar horário (12h–23h, todos os dias)", "Link do cardápio", "Foto autorizada"],
   },
   {
     id: "tomassa",
     nome: "Tomassa Pizzaria Artesanal",
     grupo: "emporio",
     tipo: "Pizzaria",
+    status: "parcial",
     categoria: "gastronomia",
-    local: "Praça comercial ao lado do Empório",
+    local: "Muro Alto, nas proximidades do Empório",
     coords: [-8.4466153, -34.9872421],
-    resumo: "Pizzas artesanais a poucos passos do Makia — boa pedida para o jantar.",
+    resumo: "Pizzas artesanais perto do Makia — boa pedida para o jantar.",
     distancia: aPe(378),
     mapsQuery: g("Tomassa Pizzaria Muro Alto"),
     site: "https://tomassa.com.br/",
     horario: naoConfirmado("Todos os dias a partir das 16h"),
-    telefone: naoConfirmado("(81) 99121-8383"),
-    pendencias: ["Confirmar se fica dentro do Empório ou na praça ao lado", "Horário e WhatsApp", "Foto autorizada"],
-  },
-  {
-    id: "frisabor",
-    nome: "Frisabor",
-    grupo: "emporio",
-    tipo: "Sorvetes e açaí",
-    categoria: "gastronomia",
-    local: "Praça comercial ao lado do Empório",
-    coords: [-8.4466217, -34.9873852],
-    resumo: "Rede pernambucana de sorvetes e açaí — para a sobremesa depois da praia.",
-    distancia: aPe(388),
-    mapsQuery: g("Frisabor Muro Alto"),
-    pendencias: ["Confirmar horário, contato e se a unidade fica dentro do Empório", "Foto autorizada"],
-  },
-  {
-    id: "fat-brad",
-    nome: "Fat Brad Hamburgueria",
-    grupo: "emporio",
-    tipo: "Hamburgueria",
-    categoria: "gastronomia",
-    local: "Ao lado do Empório, loja 03",
-    coords: [-8.4466536, -34.9872987],
-    resumo: "Hamburgueria na praça comercial ao lado do Empório.",
-    distancia: aPe(373),
-    mapsQuery: g("Fat Brad Hamburgueria, Empório Muro Alto"),
-    fechado: true,
-    aviso: `Consta como "temporariamente fechado" no Google Maps (${VERIFICADO_EM}). Confirme antes de ir.`,
-    pendencias: ["Confirmar se reabriu"],
+    whatsapp: { valor: "5581991218383", confirmado: true, fonte: "WhatsApp divulgado, informado pelos anfitriões em 09/12/2026" },
+    noMapa: false,
+    pendencias: ["Confirmar se fica dentro do Empório ou na praça comercial ao lado (fora do mapa até confirmar)", "Horário", "Foto autorizada"],
   },
 
   /* — Muro Alto — */
@@ -237,62 +251,24 @@ export const venues: Venue[] = [
     nome: "Beijupirá Muro Alto",
     grupo: "muro-alto",
     tipo: "Frutos do mar",
+    status: "parcial",
     categoria: "gastronomia",
-    local: "Estrada de Muro Alto, ao lado do Empório",
+    local: "Estrada de Muro Alto, perto do Empório",
     coords: [-8.4461252, -34.9870026],
-    resumo: "Filial em Muro Alto de um dos restaurantes mais tradicionais de Porto de Galinhas, conhecido pela cozinha regional autoral e pelos pratos de peixe.",
+    resumo: "Restaurante independente da tradicional marca de Porto de Galinhas: frutos do mar e gastronomia regional.",
     distancia: aPe(420),
     mapsQuery: g("Beijupira Muro Alto"),
     site: "https://www.beijupira.com.br/",
-    horario: naoConfirmado("Quarta a domingo, 12h–23h; fechado segunda e terça"),
-    telefone: naoConfirmado("(81) 98569-2195"),
-    pendencias: ["Confirmar horário e WhatsApp", "Foto autorizada"],
-  },
-  {
-    id: "toscana",
-    nome: "Toscana Trattoria Muro Alto",
-    grupo: "muro-alto",
-    tipo: "Italiana",
-    categoria: "gastronomia",
-    local: "Estrada de Muro Alto",
-    coords: [-8.4396618, -34.9843157],
-    resumo: "Trattoria na estrada de Muro Alto, a poucos minutos de carro.",
-    distancia: deCarro(1190, 3),
-    mapsQuery: g("Toscana Trattoria Muro Alto"),
-    telefone: naoConfirmado("(81) 98155-3399"),
-    pendencias: ["Horário, contato e cardápio", "Foto autorizada"],
-  },
-  {
-    id: "marulhos",
-    nome: "Restaurante Marulhos",
-    grupo: "muro-alto",
-    tipo: "Restaurante de hotel",
-    categoria: "gastronomia",
-    local: "Dentro do Marulhos Resort, em Muro Alto",
-    coords: [-8.4367698, -34.9821263],
-    resumo: "Restaurante do Marulhos Resort. Antes de ir, confirme se recebe visitantes que não estão hospedados.",
-    distancia: deCarro(1690, 4),
-    mapsQuery: g("Muro Alto Restaurante Marulhos"),
-    pendencias: ["Confirmar se atende visitantes externos, horário e reservas"],
-  },
-  {
-    id: "danton",
-    nome: "D’Anton Gelateria",
-    grupo: "muro-alto",
-    tipo: "Sorvetes e açaí",
-    categoria: "gastronomia",
-    local: "Villa Polinésia, estrada de Muro Alto",
-    coords: [-8.4395261, -34.9845125],
-    resumo: "Gelateria em Muro Alto, para uma pausa doce no fim da tarde.",
-    distancia: deCarro(1210, 3),
-    mapsQuery: g("D’ Anton Gelateria Muro Alto"),
-    pendencias: ["Horário e contato", "Foto autorizada"],
+    horario: naoConfirmado("Quinta a domingo, 12h–23h (anfitriões); Google Maps indica quarta a domingo"),
+    whatsapp: { valor: "5581985692195", confirmado: true, fonte: "WhatsApp divulgado, informado pelos anfitriões em 09/12/2026" },
+    pendencias: ["Confirmar dias e horário (fontes divergem: quinta ou quarta a domingo)", "Foto autorizada"],
   },
   {
     id: "marea",
     nome: "Mareá Sorvetes",
     grupo: "muro-alto",
     tipo: "Sorvetes e açaí",
+    status: "parcial",
     categoria: "gastronomia",
     local: "Pontal do Cupe",
     coords: [-8.4571406, -34.9837703],
@@ -302,11 +278,152 @@ export const venues: Venue[] = [
     pendencias: ["Horário e contato", "Foto autorizada"],
   },
 
+  /* — Villa Muro Alto — */
+  {
+    id: "beijupira-obara",
+    nome: "Beijupirá Obará",
+    grupo: "villa",
+    tipo: "Regional",
+    status: "parcial",
+    categoria: "gastronomia",
+    local: "Villa Muro Alto",
+    coords: [-8.4395965, -34.9841105],
+    resumo: "A casa do Beijupirá na Villa Muro Alto, com a cozinha regional autoral da marca.",
+    distancia: deCarro(1210, 3),
+    mapsQuery: g("Beijupirá Obará, Muro Alto"),
+    site: "https://www.beijupira.com.br/",
+    horario: naoConfirmado("Quarta a domingo, 12h–23h; fechado segunda e terça"),
+    telefone: naoConfirmado("(81) 99565-0718"),
+    pendencias: ["Horário e contato", "Foto autorizada"],
+  },
+  {
+    id: "toscana",
+    nome: "Toscana Trattoria",
+    grupo: "villa",
+    tipo: "Italiana",
+    status: "parcial",
+    categoria: "gastronomia",
+    local: "Villa Muro Alto",
+    coords: [-8.4396618, -34.9843157],
+    resumo: "Trattoria italiana na Villa Muro Alto.",
+    distancia: deCarro(1190, 3),
+    mapsQuery: g("Toscana Trattoria Muro Alto"),
+    telefone: naoConfirmado("(81) 98155-3399"),
+    pendencias: ["Horário, contato e cardápio", "Foto autorizada"],
+  },
+  {
+    id: "danton",
+    nome: "D’Anton Gelateria",
+    grupo: "villa",
+    tipo: "Sorvetes e açaí",
+    status: "parcial",
+    categoria: "gastronomia",
+    local: "Villa Muro Alto",
+    coords: [-8.4395261, -34.9845125],
+    resumo: "Gelateria para a sobremesa depois do jantar.",
+    distancia: deCarro(1210, 3),
+    mapsQuery: g("D’ Anton Gelateria Muro Alto"),
+    pendencias: ["Horário e contato", "Foto autorizada", "Google Maps cita 'Villa Polinésia' no endereço — confirmar"],
+  },
+
+  /* — Experiências gastronômicas especiais (hotéis e beach clubs) — */
+  {
+    id: "tiate",
+    nome: "TiaTê — NANNAI Muro Alto",
+    grupo: "especiais",
+    tipo: "Frutos do mar",
+    status: "condicionado",
+    selo: "Somente com reserva",
+    categoria: "gastronomia",
+    local: "Dentro do NANNAI Muro Alto",
+    coords: [-8.4333879, -34.9805657],
+    resumo: "Restaurante sofisticado do NANNAI: frutos do mar e cozinha pernambucana, em ambiente amadeirado com vista. Aberto ao público exclusivamente com reserva antecipada.",
+    distancia: deCarro(2060, 5),
+    mapsQuery: g("Restaurante TiaTê, Nannai Muro Alto"),
+    site: "https://www.nannai.com.br/hoteis/muro-alto/gastronomia",
+    reserva: "https://www.getinapp.com.br/ipojuca/tiate-nannai-muro-alto",
+    cardapio: "https://menu.getinapp.com.br/pt-br/D1Z5nVPm/menus/g6GDxGk0",
+    horario: { valor: "Terça a domingo · almoço 12h30–16h · jantar 19h–22h30", confirmado: true, fonte: "Site oficial do NANNAI, 09/12/2026" },
+    telefone: naoConfirmado("(81) 3552-0100", "Informado pelos anfitriões"),
+    pendencias: ["Confirmar telefone de reservas"],
+  },
+  {
+    id: "bar-da-praia",
+    nome: "Bar da Praia Muro Alto",
+    grupo: "especiais",
+    tipo: "Beach club",
+    status: "parcial",
+    categoria: "gastronomia",
+    local: "Praia de Muro Alto, em frente às piscinas naturais",
+    coords: [-8.4218026, -34.9748824],
+    resumo: "Beach club com restaurante, piscina e estrutura de praia, de frente para as piscinas naturais de Muro Alto.",
+    distancia: deCarro(3890, 8),
+    mapsQuery: g("Bar da Praia Muro Alto"),
+    site: "https://www.bardapraiamuroalto.com/",
+    cardapio: "https://www.bardapraiamuroalto.com/cardapio",
+    horario: naoConfirmado("Todos os dias, 8h–17h"),
+    whatsapp: { valor: "5581982670200", confirmado: true, fonte: "Site oficial e Google Maps, 09/12/2026" },
+    pendencias: ["Confirmar horário e regras de day use / áreas VIP"],
+  },
+  {
+    id: "tuvalu",
+    nome: "Restaurante Tuvalu — Samoa Beach Resort",
+    grupo: "especiais",
+    tipo: "Restaurante de hotel",
+    status: "nao-confirmado",
+    selo: "Consulte antes",
+    categoria: "gastronomia",
+    local: "Samoa Beach Resort, Muro Alto",
+    coords: [-8.4222888, -34.9763412],
+    resumo: "Restaurante do Samoa Beach Resort, conhecido pela feijoada de sábado. Consulte o resort sobre a programação e o acesso de visitantes antes de ir.",
+    distancia: deCarro(3760, 8),
+    mapsQuery: g("Samoa Beach Resort, Muro Alto"),
+    horario: naoConfirmado("Feijoada aos sábados, 12h–15h (divulgado)", "Informado pelos anfitriões"),
+    whatsapp: { valor: "5581982649638", confirmado: true, fonte: "WhatsApp divulgado, informado pelos anfitriões em 09/12/2026" },
+    noMapa: false,
+    pendencias: ["Confirmar feijoada de sábado (horário, valor, acesso de visitantes)"],
+  },
+  {
+    id: "okae",
+    nome: "Porto Okae Sushi",
+    grupo: "especiais",
+    tipo: "Japonesa",
+    status: "nao-confirmado",
+    selo: "Consulte antes",
+    categoria: "gastronomia",
+    local: "Dentro do Porto 2 Life Resort, Muro Alto",
+    coords: [-8.418954, -34.9755092],
+    resumo: "Restaurante japonês dentro do Porto 2 Life Resort. Há referências de atendimento a visitantes com reserva — consulte antes de ir.",
+    distancia: deCarro(4090, 9),
+    mapsQuery: g("Porto Okae Sushi, Porto 2 Life Resort"),
+    noMapa: false,
+    pendencias: ["Confirmar política de acesso, telefone e cardápio"],
+  },
+  {
+    id: "marulhos",
+    nome: "Restaurante Marulhos",
+    grupo: "especiais",
+    tipo: "Restaurante de hotel",
+    status: "nao-confirmado",
+    selo: "Consulte antes",
+    categoria: "gastronomia",
+    local: "Dentro do Marulhos Resort, Muro Alto",
+    coords: [-8.4367698, -34.9821263],
+    resumo: "Consulte diretamente o resort sobre a possibilidade de acesso.",
+    distancia: deCarro(1690, 4),
+    mapsQuery: g("Muro Alto Restaurante Marulhos"),
+    horario: naoConfirmado("Café 7h–10h · almoço 12h30–15h · jantar 19h–22h", "Informado pelos anfitriões"),
+    telefone: { valor: "(81) 3117-6100", confirmado: true, fonte: "Telefone do resort, informado pelos anfitriões" },
+    noMapa: false,
+    pendencias: ["Confirmar se atende visitantes não hospedados"],
+  },
+
   /* — Centrinho — */
   {
     id: "beijupira-porto",
     nome: "Restaurante Beijupirá",
     grupo: "centrinho",
+    status: "parcial",
     tipo: "Regional",
     categoria: "gastronomia",
     local: "Rua Beijupirá, 90 — Vila de Porto de Galinhas",
@@ -321,6 +438,7 @@ export const venues: Venue[] = [
     id: "domingos-porto",
     nome: "Domingos Restaurante",
     grupo: "centrinho",
+    status: "parcial",
     tipo: "Frutos do mar",
     categoria: "gastronomia",
     local: "Rua Beijupirá, 128 — Vila de Porto de Galinhas",
@@ -334,6 +452,7 @@ export const venues: Venue[] = [
     id: "peixe-na-telha",
     nome: "Peixe na Telha",
     grupo: "centrinho",
+    status: "parcial",
     tipo: "Frutos do mar",
     categoria: "gastronomia",
     local: "Vila de Porto de Galinhas, perto da praia",
@@ -347,6 +466,7 @@ export const venues: Venue[] = [
     id: "farofa-fina",
     nome: "Farofa Fina",
     grupo: "centrinho",
+    status: "parcial",
     tipo: "Regional",
     categoria: "gastronomia",
     local: "Rua dos Navegantes, 26 — Vila",
@@ -360,6 +480,7 @@ export const venues: Venue[] = [
     id: "barcaxeira",
     nome: "Barcaxeira",
     grupo: "centrinho",
+    status: "parcial",
     tipo: "Bar e boteco",
     categoria: "gastronomia",
     local: "Rua Esperança, 458 — Vila",
@@ -373,6 +494,7 @@ export const venues: Venue[] = [
     id: "la-tratoria",
     nome: "La Tratoria",
     grupo: "centrinho",
+    status: "parcial",
     tipo: "Italiana",
     categoria: "gastronomia",
     local: "Rua dos Navegantes, 83 — Vila",
@@ -383,6 +505,22 @@ export const venues: Venue[] = [
     pendencias: ["Horário", "Foto autorizada"],
   },
 ];
+
+export const villaMuroAlto = {
+  id: "villa-muro-alto",
+  nome: "Villa Muro Alto",
+  categoria: "gastronomia" as Category,
+  coords: [-8.4391667, -34.9843213] as LatLng,
+  resumo: "Complexo com restaurantes e gelateria na estrada de Muro Alto — diferente do Empório Muro Alto.",
+  distancia: deCarro(1250, 3),
+  mapsQuery: g("Villa Muro Alto"),
+  /** Programação: só aparece com `confirmado: true` */
+  programacao: [
+    { valor: "Feirinha criativa aos sábados, a partir das 17h", confirmado: false, fonte: "Informado pelos anfitriões" },
+    { valor: "Programação musical a partir das 18h30", confirmado: false, fonte: "Informado pelos anfitriões" },
+  ] as Confirmavel<string>[],
+  pendencias: ["Confirmar feirinha de sábado e programação musical", "Casa La Fleur Experience & Café não foi localizada — confirmar se existe e onde fica"],
+};
 
 export const centrinho = {
   id: "vila",
@@ -594,17 +732,26 @@ export const massagem = {
   titulo: "Seu momento de relaxar.",
   subtitulo: "Que tal aproveitar a estadia para desacelerar e cuidar de você? Aproveite também a experiência de massagem disponível no Makia.",
   foto: guidePhotos.spa,
-  destaques: ["Serviço de massagem no condomínio", "Sem precisar sair do Makia", "Mediante agendamento e disponibilidade"],
-  /** WhatsApp do profissional ou do agendamento, só dígitos com DDI. Ex.: "5581999999999" */
-  whatsapp: "",
+  destaques: ["Serviço de massagem dentro do condomínio", "Agendamento pelo WhatsApp", "Conforme disponibilidade"],
+  descricao: "Um momento de bem-estar e relaxamento sem precisar sair do condomínio.",
+  /** Link direto de agendamento (WhatsApp Business). Deixe vazio para usar só o contato dos anfitriões. */
+  link: "https://wa.me/message/OYIICT6XSYE6K1",
   /** Texto livre exibido no modal (ex.: "Agendamento na recepção, das 9h às 18h"). */
   comoAgendar: "",
   /** Modalidades, duração e valores — deixe vazio até confirmar. */
   modalidades: [] as { nome: string; duracao?: string; valor?: string }[],
-  pendencias: ["Contato/WhatsApp para agendamento", "Modalidades, duração e valores", "Foto real do espaço de massagem do Makia"],
+  pendencias: ["Modalidades, duração, valores e horários", "Foto real do espaço de massagem do Makia"],
 };
 
 /* ───────────── Seu flat ───────────── */
+
+/** Fotos reais da seção "Seu flat". Cadeiras, guarda-sol e acesso à praia: aguardando fotos dos anfitriões. */
+export const flatPhotos = {
+  destaque: guidePhotos.varandaVista,
+  rooftop: guidePhotos.rooftop,
+  piscina: guidePhotos.piscinaCabana,
+  pendentes: ["Cadeiras de praia", "Guarda-sol", "Acesso de pedestres à praia", "Praia em frente ao condomínio"],
+};
 
 export const flatItems = [
   { icon: "chair", t: "Cadeiras de praia", d: "Disponíveis para os momentos à beira-mar." },
@@ -674,7 +821,8 @@ export const mapPlaces: Place[] = [
   beaches.muroAlto,
   beaches.maracaipe,
   emporio,
-  ...venues.filter((v) => !v.fechado),
+  villaMuroAlto,
+  ...venues.filter((v) => v.noMapa !== false && v.status !== "fechado" && v.status !== "nao-confirmado"),
   centrinho,
   { id: "piscinas-porto", nome: "Piscinas naturais de Porto de Galinhas", categoria: "passeios", coords: [-8.5101489, -35.0014962], resumo: "Saída das jangadas na praia da Vila, na maré baixa.", distancia: deCarro(9270, 14), mapsQuery: g("Piscinas Naturais de Porto de Galinhas") },
   ...services,
@@ -715,7 +863,7 @@ export const itineraries: { id: string; titulo: string; tom: string; foto: Guide
     id: "familia",
     titulo: "Um dia em família",
     tom: "Programas fáceis, perto de casa, com espaço para as crianças.",
-    foto: guidePhotos.makiaPiscina,
+    foto: guidePhotos.piscinaAmpla,
     passos: [
       { hora: "Manhã", t: "Café da manhã", d: "No Restaurante Onze ou no flat." },
       { hora: "Meio da manhã", t: "Praia ou piscina", d: "Prefira os trechos de água calma e mantenha as crianças por perto." },
@@ -732,6 +880,10 @@ export function pendencias() {
   const push = (p: { nome: string; pendencias?: string[] }) => p.pendencias?.length && all.push({ item: p.nome, pendencias: p.pendencias });
   [...venues, beaches.frente, emporio, ...services].forEach(push);
   all.push({ item: "Massagem no Makia", pendencias: massagem.pendencias });
-  all.push({ item: "Tomassake", pendencias: ["Não localizado no Google Maps em Muro Alto (09/12/2026); confirmar se existe e onde fica"] });
+  push(villaMuroAlto);
+  push(onze);
+  all.push({ item: "Tomassake", pendencias: ["Não localizado (Google Maps e buscas, 09/12/2026) — não incluído"] });
+  all.push({ item: "Frisabor", pendencias: ["Não incluído: localização de um ponto físico em Muro Alto não confirmada"] });
+  all.push({ item: "Fotos do flat", pendencias: flatPhotos.pendentes });
   return all;
 }

@@ -174,20 +174,26 @@ Para importar a tábua oficial (opcional, anual): transcreva as preamares/baixa-
 A lista de pendências sai no console do navegador em modo de desenvolvimento (`console.table`).
 
 ### Pendências do guia (09/12/2026) — para os anfitriões
+Cada casa tem um `status` interno em `src/content/guia.ts`: `confirmado`, `parcial`, `condicionado` (reserva/programação), `nao-confirmado` (aparece só como "Consulte antes") ou `fechado` (não aparece). Horários guardados do Google Maps ficam ocultos (`confirmado: false`).
+
 | Item | O que falta |
 |---|---|
-| Massagem no Makia | WhatsApp/forma de agendamento, modalidades, duração, valores e uma foto real do espaço (hoje a foto é ilustrativa) |
-| WhatsApp dos anfitriões | `NEXT_PUBLIC_WHATSAPP_NUMBER` está vazio; sem ele, "Falar com os anfitriões" abre o Airbnb |
-| Restaurantes (todos) | Horários e WhatsApp confirmados com cada casa; links de cardápio; fotos autorizadas |
-| Tomassa / Frisabor | Confirmar se ficam dentro do Empório ou na praça comercial ao lado (o guia diz "praça comercial ao lado") |
-| Tomassake | Não localizado no Google Maps em Muro Alto — confirmar se existe e onde fica |
-| Fat Brad | Google Maps indica "temporariamente fechado" (o guia mostra o aviso) |
-| Restaurante Marulhos | Confirmar se atende quem não está hospedado no resort |
-| Restaurantes de hotéis/beach clubs | Indicar quais recebem visitantes externos para incluir |
-| Acesso de pedestres à praia | Coordenada exata do acesso (no mapa está aproximada) |
-| Farmácia e UPA | Horário, telefone e se a UPA funciona 24 h |
-| Fotos do flat e do Makia | Rooftop, acesso à praia, cadeiras e guarda-sol (o guia usa só a foto da varanda e da piscina) |
-| Tábua oficial de Suape | Opcional: o site já usa a previsão automática |
+| Domingos | Reconfirmar horário (12h–23h, todos os dias) |
+| Tomassa | Confirmar se fica dentro do Empório ou na praça ao lado (fora do mapa até lá) e o horário |
+| Beijupirá Muro Alto | Dias de funcionamento divergem (quinta ou quarta a domingo) |
+| Villa Muro Alto | Confirmar feirinha de sábado (17h) e música (18h30); Casa La Fleur não foi localizada |
+| Beijupirá Obará, Toscana, D'Anton | Horários e contatos |
+| Bar da Praia | Horário (8h–17h) e regras de day use |
+| Tuvalu (Samoa Beach) | Feijoada de sábado: horário, valor e acesso de visitantes |
+| Porto Okae Sushi | Política de acesso, telefone e cardápio |
+| Restaurante Marulhos | Se atende visitantes não hospedados |
+| Centrinho (6 casas) | Horários e WhatsApp |
+| Massagem | Modalidades, duração, valores, horários e foto real do espaço |
+| Restaurante Onze | Confirmar que a foto do restaurante do Makia (Booking) é do Onze |
+| Fotos | Cadeiras de praia, guarda-sol, acesso de pedestres e praia em frente ao condomínio |
+| Acesso de pedestres | Coordenada exata (no mapa está aproximada) |
+| Farmácia e UPA | Horário, telefone e funcionamento 24 h da UPA |
+| Não incluídos | Tomassake (não localizado), Frisabor (ponto físico não confirmado), Fat Brad (temporariamente fechado — só aviso) |
 
 ### Fotos do guia
-Todas da Wikimedia Commons, com licença livre e crédito visível sobre cada foto: Ministério do Turismo/MTur Destinos (domínio público), Vi Neves (CC BY 2.0), Rosanetur (CC BY 2.0), Leandro Neumann Ciuffo (CC BY 2.0), Robson Romeiro (CC BY-SA 4.0), Thewriter47 (CC BY-SA 3.0), Nathalia Verony (CC BY-SA 3.0), "Just a Brazilian man" (CC BY 2.0) e Basile Morin (CC BY-SA 4.0). A moqueca e a sala de massagem estão marcadas no site como **imagem ilustrativa**. Nenhuma foto foi gerada por IA nem é apresentada como foto de um estabelecimento.
+Todas da Wikimedia Commons, com licença livre e crédito visível sobre cada foto: Ministério do Turismo/MTur Destinos (domínio público), Vi Neves (CC BY 2.0), Rosanetur (CC BY 2.0), Leandro Neumann Ciuffo (CC BY 2.0), Robson Romeiro (CC BY-SA 4.0), Thewriter47 (CC BY-SA 3.0), Nathalia Verony (CC BY-SA 3.0), "Just a Brazilian man" (CC BY 2.0) e Basile Morin (CC BY-SA 4.0). Fotos do flat e do condomínio (piscinas, rooftop, varanda, quarto, restaurante e totem) vêm do anúncio do próprio Flat do Mar no Booking.com e estão hospedadas no projeto. A moqueca e a sala de massagem estão marcadas no site como **imagem ilustrativa**. Nenhuma foto foi gerada por IA nem é apresentada como foto de um estabelecimento.

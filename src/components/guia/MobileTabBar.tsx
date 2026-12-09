@@ -7,7 +7,7 @@ const tabs = [
   { id: "inicio", label: "Início", icon: House, sections: ["inicio", "hoje"] },
   { id: "gastronomia", label: "Explorar", icon: Compass, sections: ["gastronomia", "praias", "passeios", "bem-estar", "seu-flat"] },
   { id: "mare", label: "Marés", icon: Waves, sections: ["mare"] },
-  { id: "mapa", label: "Mapa", icon: Map, sections: ["mapa", "roteiros", "servicos"] },
+  { id: "mapa", label: "Mapa", icon: Map, sections: ["mapa", "roteiros", "anfitrioes", "servicos"] },
 ];
 
 /** Barra inferior fixa do celular, com a seção atual destacada. */

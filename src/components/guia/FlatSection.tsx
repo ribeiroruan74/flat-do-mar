@@ -1,6 +1,6 @@
 import { Armchair, Building2, Footprints, Shirt, Umbrella } from "lucide-react";
-import { flatItems, guidePhotos } from "@/content/guia";
-import { GuideImg } from "./ui";
+import { anfitrioes, flatItems, flatPhotos } from "@/content/guia";
+import { GuideImg, WhatsAppButton } from "./ui";
 import { ImageReveal, Reveal } from "../Reveal";
 
 const icons = { chair: Armchair, umbrella: Umbrella, shirt: Shirt, footprints: Footprints, building: Building2 };
@@ -8,9 +8,10 @@ const icons = { chair: Armchair, umbrella: Umbrella, shirt: Shirt, footprints: F
 export function FlatSection() {
   return (
     <section id="seu-flat" aria-labelledby="flat-titulo" className="section-y bg-sea text-paper">
-      <div className="container-x grid items-center gap-12 md:grid-cols-12 md:gap-16">
-        <ImageReveal className="relative hidden overflow-hidden rounded-[1.75rem] md:col-span-5 md:block">
-          <GuideImg photo={guidePhotos.varanda} sizes="40vw" className="aspect-[3/4] w-full object-cover" />
+      <div className="container-x grid items-start gap-12 md:grid-cols-12 md:gap-16">
+        <ImageReveal className="relative overflow-hidden rounded-[1.75rem] md:sticky md:top-28 md:col-span-5">
+          <GuideImg photo={flatPhotos.destaque} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/5] w-full object-cover md:aspect-[3/4]" />
+          <span className="absolute bottom-3 left-3 rounded-full bg-sea-ink/55 px-3 py-1 text-[0.7rem] text-paper/90 backdrop-blur-sm">A varanda do Flat do Mar</span>
         </ImageReveal>
         <div className="md:col-span-7">
           <Reveal>
@@ -32,6 +33,22 @@ export function FlatSection() {
               );
             })}
           </ul>
+
+          <div className="mt-10 grid grid-cols-2 gap-3">
+            <Reveal className="relative overflow-hidden rounded-[1.25rem]">
+              <GuideImg photo={flatPhotos.rooftop} sizes="(min-width: 768px) 28vw, 50vw" className="aspect-[4/3] w-full object-cover" />
+              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-sea-ink/55 px-2.5 py-0.5 text-[0.68rem] backdrop-blur-sm">Rooftop do Makia</span>
+            </Reveal>
+            <Reveal delay={0.06} className="relative overflow-hidden rounded-[1.25rem]">
+              <GuideImg photo={flatPhotos.piscina} sizes="(min-width: 768px) 28vw, 50vw" className="aspect-[4/3] w-full object-cover" />
+              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-sea-ink/55 px-2.5 py-0.5 text-[0.68rem] backdrop-blur-sm">Piscinas do condomínio</span>
+            </Reveal>
+          </div>
+
+          <Reveal className="mt-10 flex flex-wrap items-center gap-4">
+            <WhatsAppButton number={anfitrioes.whatsapp} label="Falar com os anfitriões" message={anfitrioes.mensagem} variant="primary" />
+            <p className="text-[0.88rem] text-paper/65">Precisa de algo no flat? É só chamar.</p>
+          </Reveal>
         </div>
       </div>
     </section>

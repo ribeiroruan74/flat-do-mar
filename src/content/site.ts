@@ -54,9 +54,9 @@ export const site = {
   /**
    * WhatsApp: somente dígitos, com DDI + DDD. Ex.: "5581999999999".
    * Defina pela variável NEXT_PUBLIC_WHATSAPP_NUMBER (recomendado) ou aqui.
-   * Enquanto estiver vazio, os botões de contato abrem o anúncio no Airbnb.
+   * WhatsApp dos anfitriões (informado em 09/12/2026).
    */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5581996509648",
   whatsappMessage:
     "Olá! Conheci o Flat do Mar pelo site e gostaria de consultar a disponibilidade para hospedagem.",
 
