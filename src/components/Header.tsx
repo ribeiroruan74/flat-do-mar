@@ -11,7 +11,7 @@ const links = [
   { href: "#makia", label: "Makia Beach" },
   { href: "#localizacao", label: "Localização" },
   { href: "#perguntas", label: "Perguntas" },
-  { href: "/guia/", label: "Guia do hóspede" },
+  { href: "/guia/", label: "Guia" },
 ];
 
 export function Header() {
@@ -49,9 +49,9 @@ export function Header() {
           </span>
         </a>
 
-        <nav aria-label="Seções" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Seções" className="hidden items-center gap-6 lg:flex xl:gap-8">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="text-[0.92rem] font-medium opacity-85 transition-opacity hover:opacity-100">
+            <a key={l.href} href={l.href} className="whitespace-nowrap text-[0.92rem] font-medium opacity-85 transition-opacity hover:opacity-100">
               {l.label}
             </a>
           ))}
