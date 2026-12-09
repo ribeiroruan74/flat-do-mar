@@ -111,10 +111,20 @@
 
 .cat-base { background: #173c47; }
 .cat-praias { background: #2f7f8c; }
-.cat-comer { background: #c2703d; }
+.cat-gastronomia { background: #c2703d; }
 .cat-passeios { background: #667c69; }
-.cat-conveniencias { background: #b08a4a; }
+.cat-compras { background: #b08a4a; }
+.cat-bem-estar { background: #8a6f9e; }
 .cat-servicos { background: #9b3d3d; }
+
+/* Painel (dialog) do guia */
+.guia-sheet[open] { animation: sheet-in 0.45s var(--ease-calm); }
+.guia-sheet::backdrop { animation: fade-in 0.35s ease; }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .guia-sheet[open], .guia-sheet::backdrop { animation: none; } }
+/* espaço para a barra inferior do celular */
+@media (max-width: 1023px) { html:has(.guia-root) body { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); } }
 
 .gm-pin {
   display: block;

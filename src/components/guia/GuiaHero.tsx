@@ -1,69 +1,72 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Armchair, Compass, Map, ShoppingBasket, Utensils, Waves, CalendarDays } from "lucide-react";
-import { guidePhotos } from "@/content/guia";
+import { ArrowDown } from "lucide-react";
+import { guidePhotos, quickInfo } from "@/content/guia";
 import { GuideImg, PhotoCredit } from "./ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export const shortcuts = [
-  { href: "#comer", label: "Onde comer", icon: Utensils },
-  { href: "#praias", label: "Praias", icon: Waves },
-  { href: "#passeios", label: "Passeios e experiências", icon: Compass },
-  { href: "#mare", label: "Tábua de maré", icon: CalendarDays },
-  { href: "#conveniencias", label: "Conveniências", icon: ShoppingBasket },
-  { href: "#seu-flat", label: "Seu flat", icon: Armchair },
-  { href: "#mapa", label: "Mapa da região", icon: Map },
-];
-
 export function GuiaHero() {
   const reduce = useReducedMotion();
   const line = (delay: number) => ({
-    initial: { opacity: 0, y: reduce ? 0 : 22 },
+    initial: { opacity: 0, y: reduce ? 0 : 20 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 1, delay, ease },
+    transition: { duration: 1.1, delay, ease },
   });
-  const photo = guidePhotos.cupe;
+  const photo = guidePhotos.muroAlto;
 
   return (
-    <section id="inicio" className="relative isolate overflow-hidden bg-sea text-paper">
-      <div className="absolute inset-0 -z-10">
-        <motion.div className="h-full w-full" initial={reduce ? false : { scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 2.8, ease }}>
-          <GuideImg photo={photo} sizes="100vw" priority className="h-full w-full object-cover object-[50%_70%]" />
-        </motion.div>
-      </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(15_42_50/0.55)_0%,rgb(15_42_50/0.12)_30%,rgb(15_42_50/0.35)_60%,rgb(15_42_50/0.92)_100%)]" />
+    <>
+      <section id="inicio" aria-label="Boas-vindas" className="relative isolate overflow-hidden bg-sea-ink text-paper">
+        <div className="absolute inset-0 -z-10">
+          <motion.div className="h-full w-full" initial={reduce ? false : { scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 3, ease }}>
+            <GuideImg photo={photo} sizes="100vw" priority className="h-full w-full object-cover object-[50%_55%]" />
+          </motion.div>
+        </div>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(15_42_50/0.45)_0%,rgb(15_42_50/0.1)_26%,rgb(15_42_50/0.3)_55%,rgb(15_42_50/0.88)_100%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(15_42_50/0.5)_0%,rgb(15_42_50/0.15)_55%,transparent_80%)]" />
 
-      <div className="container-x flex min-h-[88svh] flex-col justify-end pb-10 pt-32 md:min-h-[92svh] md:pb-14">
-        <motion.p {...line(0.25)} className="mb-5 text-[0.78rem] font-semibold tracking-[0.22em] text-paper/85">
-          GUIA DIGITAL · MURO ALTO
-        </motion.p>
-        <h1 className="max-w-[15ch] text-[clamp(2.6rem,7.4vw,6.2rem)] font-[340] leading-[0.98]">
-          <motion.span {...line(0.35)} className="block">O melhor da sua estadia</motion.span>
-          <motion.span {...line(0.45)} className="block">começa aqui.</motion.span>
-        </h1>
-        <motion.p {...line(0.6)} className="mt-6 max-w-[44ch] text-[1.05rem] leading-relaxed text-paper/88 md:text-[1.15rem]">
-          Descubra sabores, praias e experiências especiais que selecionamos para você aproveitar cada momento em Muro Alto.
-        </motion.p>
+        <div className="container-x flex min-h-[100svh] flex-col justify-end pb-28 pt-28 md:pb-24">
+          <motion.p {...line(0.2)} className="text-[0.7rem] font-semibold tracking-[0.32em] text-paper [text-shadow:0_1px_12px_rgb(15_42_50/0.5)] md:text-[0.76rem]">
+            FLAT DO MAR <span aria-hidden className="mx-2 opacity-60">·</span> MAKIA BEACH EXPERIENCE
+          </motion.p>
+          <h1 className="mt-6 max-w-[13ch] text-[clamp(2.9rem,8vw,6.8rem)] font-[320] leading-[0.96] tracking-[-0.01em]">
+            <motion.span {...line(0.32)} className="block">O melhor da sua estadia</motion.span>
+            <motion.span {...line(0.44)} className="block italic">começa aqui.</motion.span>
+          </h1>
+          <motion.p {...line(0.6)} className="mt-6 max-w-[40ch] text-[1.05rem] leading-relaxed text-paper/88 md:text-[1.15rem]">
+            Praias, sabores e experiências especiais para descobrir Muro Alto e aproveitar cada momento.
+          </motion.p>
+          <motion.div {...line(0.75)} className="mt-9 flex flex-wrap gap-3">
+            <a href="#gastronomia" className="btn btn-primary">Explorar a região</a>
+            <a href="#hoje" className="btn btn-ghost-light">Planejar meu dia</a>
+          </motion.div>
+        </div>
+        <a href="#rapido" aria-label="Rolar para baixo" className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 text-paper/70 transition-colors hover:text-paper md:block">
+          <ArrowDown className="size-5 animate-[bounce_2.4s_ease-in-out_infinite]" strokeWidth={1.4} />
+        </a>
+        <PhotoCredit photo={photo} className="bottom-3 right-3 hidden md:flex" />
+      </section>
 
-        <motion.nav {...line(0.75)} aria-label="Atalhos do guia" className="mt-10">
-          <ul className="-mx-1 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-            {shortcuts.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  className="group flex h-full min-h-[4.25rem] items-center gap-3 rounded-2xl border border-paper/20 bg-paper/10 px-4 py-3 text-[0.92rem] font-medium leading-snug backdrop-blur-md transition-colors duration-300 hover:border-paper/45 hover:bg-paper/18 lg:flex-col lg:items-start lg:gap-2"
-                >
-                  <Icon aria-hidden className="size-5 shrink-0 text-sand transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.6} />
-                  {label}
+      {/* Informações rápidas */}
+      <section id="rapido" aria-label="Informações rápidas" className="relative z-10 -mt-12 md:-mt-14">
+        <div className="container-x">
+          <ul className="grid overflow-hidden rounded-[1.6rem] bg-paper shadow-[0_24px_60px_-34px_rgb(15_42_50/0.45)] ring-1 ring-sea/6 sm:grid-cols-3">
+            {quickInfo.map((q, i) => (
+              <li key={q.k} className={`${i ? "border-t border-sea/8 sm:border-l sm:border-t-0" : ""}`}>
+                <a href={q.href} className="group flex items-baseline justify-between gap-4 px-6 py-5 transition-colors hover:bg-sand/35 sm:block md:px-8 md:py-7">
+                  <span>
+                    <span className="block text-[0.72rem] font-semibold tracking-[0.18em] text-leaf-ink">{q.k.toUpperCase()}</span>
+                    <span className="mt-1 hidden text-[0.88rem] text-ink-soft sm:block">{q.d}</span>
+                  </span>
+                  <span className="text-right font-serif text-[1.35rem] leading-tight text-sea sm:mt-4 sm:block sm:text-left sm:text-[1.9rem]">{q.v}</span>
                 </a>
               </li>
             ))}
           </ul>
-        </motion.nav>
-      </div>
-      <PhotoCredit photo={photo} />
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, RefreshCw, Sparkles, Sun, Sunrise, Sunset, Thermometer } from "lucide-react";
-import { guiaMeta, experiences } from "@/content/guia";
+import { guiaMeta, beaches } from "@/content/guia";
 import { describe, uvLabel, type Weather } from "@/lib/guia/weather";
 import { favorableWindows, nextEvent, trend, type TideEvent, type TideSource } from "@/lib/guia/tides";
 import { addDaysISO, diaCurto, diaLongo, fmtMetros, hora, localToDate, semana, todayISO } from "@/lib/guia/time";
@@ -20,6 +20,26 @@ function daylightFor(dateISO: string, w: Weather | null) {
   const d = w?.daily.find((x) => x.date === dateISO);
   if (d) return { sunrise: localToDate(d.sunrise), sunset: localToDate(d.sunset) };
   return sunTimes(dateISO, guiaMeta.makia[0], guiaMeta.makia[1]);
+}
+
+/** Faixas de horário (luz do dia) com UV < 6 e chuva < 40%, a partir de agora. */
+function bestBeachWindows(w: Weather, today: string, now: number): string[] {
+  const d = w.daily.find((x) => x.date === today);
+  if (!d) return [];
+  const rise = localToDate(d.sunrise).getTime();
+  const set = localToDate(d.sunset).getTime();
+  const ok = w.hourly
+    .filter((h) => h.time.startsWith(today))
+    .map((h) => ({ t: localToDate(h.time).getTime(), good: (h.uv ?? 99) < 6 && (h.rain ?? 100) < 40 }))
+    .filter((h) => h.t >= rise - 1800000 && h.t + 3600000 <= set + 1800000 && h.t + 3600000 > now);
+  const ranges: [number, number][] = [];
+  for (const h of ok) {
+    if (!h.good) continue;
+    const last = ranges[ranges.length - 1];
+    if (last && last[1] === h.t) last[1] = h.t + 3600000;
+    else ranges.push([Math.max(h.t, now), h.t + 3600000]);
+  }
+  return ranges.filter(([a, b]) => b - a >= 3600000).slice(0, 2).map(([a, b]) => `${hora(new Date(Math.max(a, rise)))}–${hora(new Date(Math.min(b, set)))}`);
 }
 
 /** Recomendação contextual — só afirma o que os dados sustentam. */
@@ -57,13 +77,15 @@ function recommendations(w: Weather | null, ev: TideEvent[], tidesOk: boolean, n
   }
 
   if (w && day) {
+    const best = bestBeachWindows(w, today, now);
+    if (best.length) out.push(`Melhor período para a praia hoje: ${best.join(" e ")} — UV mais baixo e pouca chance de chuva.`);
     const rain = Math.max(day.rainProb ?? 0, w.now.rainProb ?? 0);
     if (rain >= 70) out.push(`Chance de chuva alta hoje (${rain}%). Tenha um plano B coberto — o Restaurante Onze e a Vila são boas opções.`);
     else if (rain >= 40) out.push(`Pode chover em alguns momentos (${rain}%). Leve uma canga extra e acompanhe o céu antes de ir para a praia.`);
     if ((day.uvMax ?? 0) >= 8) out.push(`Índice UV ${uvLabel(day.uvMax!)} hoje (máx. ${Math.round(day.uvMax!)}). Protetor solar, chapéu e sombra, sobretudo no fim da manhã e no início da tarde.`);
     const sunset = localToDate(day.sunset);
     if (sunset.getTime() > now && rain < 70) {
-      out.push(`Pôr do sol às ${hora(sunset)}. Para vê-lo no Pontal de Maracaípe (~${experiences.maracaipe.distancia.minutos} min de carro), saia com folga.`);
+      out.push(`Pôr do sol às ${hora(sunset)}. Para vê-lo no Pontal de Maracaípe (~${beaches.maracaipe.distancia.minutos} min de carro), saia com folga.`);
     }
   }
   return out;
@@ -83,8 +105,8 @@ export function Today() {
     <section id="hoje" aria-labelledby="hoje-titulo" className="section-y bg-sea text-paper">
       <div className="container-x">
         <Reveal>
-          <p className="text-[0.78rem] font-semibold tracking-[0.2em] text-sand">HOJE NO PARAÍSO</p>
-          <h2 id="hoje-titulo" className="mt-4 text-[clamp(2.1rem,4.6vw,3.4rem)] first-letter:uppercase">
+          <p className="text-[0.72rem] font-semibold tracking-[0.24em] text-sand">HOJE EM MURO ALTO</p>
+          <h2 id="hoje-titulo" className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)] font-[340] first-letter:uppercase">
             {diaLongo(new Date(now))}
           </h2>
           <p className="mt-3 text-paper/70">Muro Alto · horários de Recife</p>

@@ -1,26 +1,51 @@
-import { Car, Footprints, MessageCircle, Navigation } from "lucide-react";
+"use client";
+
+import { useEffect, useRef } from "react";
+import { Car, Footprints, MessageCircle, Navigation, X } from "lucide-react";
 import type { Distance, GuidePhoto, LatLng } from "@/content/guia";
 import { fmtDistancia } from "@/lib/guia/time";
 import { Reveal } from "../Reveal";
 
-export function SectionHead({ id, kicker, title, intro, light = false }: { id: string; kicker: string; title: string; intro?: string; light?: boolean }) {
+/* ───────────── Tipografia de seção ───────────── */
+
+export function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return <p className={`text-[0.72rem] font-semibold tracking-[0.24em] ${light ? "text-sand" : "text-leaf-ink"}`}>{children}</p>;
+}
+
+export function SectionHead({
+  id,
+  kicker,
+  title,
+  intro,
+  light = false,
+  center = false,
+}: {
+  id: string;
+  kicker: string;
+  title: string;
+  intro?: string;
+  light?: boolean;
+  center?: boolean;
+}) {
   return (
-    <Reveal className="max-w-[46rem]">
-      <p className={`text-[0.78rem] font-semibold tracking-[0.2em] ${light ? "text-sand" : "text-leaf-ink"}`}>{kicker.toUpperCase()}</p>
-      <h2 id={id} className={`mt-4 text-[clamp(2.1rem,4.6vw,3.4rem)] ${light ? "text-paper" : "text-sea"}`}>
+    <Reveal className={`max-w-[44rem] ${center ? "mx-auto text-center" : ""}`}>
+      <Kicker light={light}>{kicker.toUpperCase()}</Kicker>
+      <h2 id={id} className={`mt-4 text-[clamp(2.2rem,5vw,3.6rem)] font-[340] leading-[1.02] ${light ? "text-paper" : "text-sea"}`}>
         {title}
       </h2>
-      {intro && <p className={`mt-5 max-w-[58ch] ${light ? "text-paper/80" : "text-ink/75"}`}>{intro}</p>}
+      {intro && <p className={`mt-5 max-w-[52ch] text-[1.02rem] leading-relaxed ${center ? "mx-auto" : ""} ${light ? "text-paper/78" : "text-ink/70"}`}>{intro}</p>}
     </Reveal>
   );
 }
+
+/* ───────────── Imagens ───────────── */
 
 export function GuideImg({ photo, sizes, className = "", priority = false }: { photo: GuidePhoto; sizes: string; className?: string; priority?: boolean }) {
   const srcSet = photo.widths.map((w) => `/images/${photo.src}-${w}.webp ${w}w`).join(", ");
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/images/${photo.src}-800.webp`}
+      src={`/images/${photo.src}-${photo.widths[0]}.webp`}
       srcSet={srcSet}
       sizes={sizes}
       width={photo.width}
@@ -34,19 +59,22 @@ export function GuideImg({ photo, sizes, className = "", priority = false }: { p
   );
 }
 
-/** Crédito discreto sobre a foto (licença exige atribuição) */
-export function PhotoCredit({ photo, className = "" }: { photo: GuidePhoto; className?: string }) {
+/** Crédito discreto (licenças livres exigem atribuição) e aviso de imagem ilustrativa. */
+export function PhotoCredit({ photo, className = "bottom-2.5 right-2.5" }: { photo: GuidePhoto; className?: string }) {
+  if (!photo.credit && !photo.ilustrativa) return null;
   return (
-    <a
-      href={photo.credit.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`absolute bottom-2 right-2 rounded-full bg-sea-ink/55 px-2 py-0.5 text-[0.66rem] text-paper/85 backdrop-blur-sm transition-colors hover:bg-sea-ink/80 ${className}`}
-    >
-      Foto: {photo.credit.author} · {photo.credit.license}
-    </a>
+    <span className={`absolute z-[1] flex items-center gap-1.5 text-[0.64rem] ${className}`}>
+      {photo.ilustrativa && <span className="rounded-full bg-sea-ink/60 px-2 py-0.5 text-paper/90 backdrop-blur-sm">Imagem ilustrativa</span>}
+      {photo.credit && (
+        <a href={photo.credit.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-sea-ink/45 px-2 py-0.5 text-paper/80 backdrop-blur-sm transition-colors hover:bg-sea-ink/75">
+          {photo.credit.author} · {photo.credit.license}
+        </a>
+      )}
+    </span>
   );
 }
+
+/* ───────────── Links ───────────── */
 
 export function mapsDirections(coords: LatLng, mode: "walking" | "driving" = "driving") {
   return `https://www.google.com/maps/dir/?api=1&destination=${coords[0]},${coords[1]}&travelmode=${mode}`;
@@ -55,11 +83,22 @@ export function mapsSearch(q: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 
-export function MapsButton({ coords, query, label = "Como chegar", mode, variant = "ghost" }: { coords?: LatLng; query?: string; label?: string; mode?: "walking" | "driving"; variant?: "ghost" | "sea" | "ghost-light" }) {
-  const href = coords ? mapsDirections(coords, mode) : mapsSearch(query ?? "");
+export function MapsButton({
+  coords,
+  label = "Como chegar",
+  mode,
+  variant = "ghost",
+  small = true,
+}: {
+  coords: LatLng;
+  label?: string;
+  mode?: "walking" | "driving";
+  variant?: "ghost" | "sea" | "ghost-light" | "primary";
+  small?: boolean;
+}) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`btn btn-${variant} min-h-11 px-5 py-2.5 text-[0.9rem]`}>
-      <Navigation aria-hidden className="size-4" strokeWidth={1.8} />
+    <a href={mapsDirections(coords, mode)} target="_blank" rel="noopener noreferrer" className={`btn btn-${variant} ${small ? "min-h-11 px-5 py-2.5 text-[0.88rem]" : ""}`}>
+      <Navigation aria-hidden className="size-4" strokeWidth={1.7} />
       {label}
       <span className="sr-only"> no Google Maps (abre em nova aba)</span>
     </a>
@@ -70,26 +109,71 @@ export function WhatsAppButton({ number, label, message, variant = "sea", classN
   const href = `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={`btn btn-${variant} ${className}`}>
-      <MessageCircle aria-hidden className="size-[1.1rem]" strokeWidth={1.8} />
+      <MessageCircle aria-hidden className="size-[1.05rem]" strokeWidth={1.7} />
       {label}
       <span className="sr-only"> pelo WhatsApp (abre em nova aba)</span>
     </a>
   );
 }
 
-export function DistanceTag({ d, light = false }: { d: Distance; light?: boolean }) {
-  const Icon = d.modo === "a-pe" ? Footprints : Car;
+export function distanceText(d: Distance) {
   const texto = d.faixa ?? `≈ ${fmtDistancia(d.metros)}`;
   const tempo = d.modo === "a-pe" ? `${d.minutos} min a pé` : `~${d.minutos} min de carro`;
+  return `${texto} · ${tempo}`;
+}
+
+export function DistanceTag({ d, light = false }: { d: Distance; light?: boolean }) {
+  const Icon = d.modo === "a-pe" ? Footprints : Car;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8rem] font-medium ${light ? "bg-paper/12 text-paper" : "bg-sand/70 text-sea"}`}>
-      <Icon aria-hidden className="size-3.5" strokeWidth={1.8} />
-      {texto} · {tempo}
+    <span className={`inline-flex items-center gap-1.5 text-[0.82rem] ${light ? "text-paper/80" : "text-ink-soft"}`}>
+      <Icon aria-hidden className="size-3.5" strokeWidth={1.7} />
+      {distanceText(d)}
     </span>
   );
 }
 
-export function Pill({ children, tone = "sand" }: { children: React.ReactNode; tone?: "sand" | "leaf" | "warn" }) {
-  const t = tone === "leaf" ? "bg-leaf/15 text-leaf-ink" : tone === "warn" ? "bg-[#f3e3c3] text-[#6b4a12]" : "bg-sand/70 text-sea";
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8rem] font-medium ${t}`}>{children}</span>;
+/* ───────────── Painel (modal / bottom sheet) ───────────── */
+
+/**
+ * Painel acessível baseado em <dialog>: foco preso, Esc fecha, fundo inerte.
+ * No celular abre como "bottom sheet"; no desktop, centralizado.
+ */
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.showModal();
+      document.documentElement.style.overflow = "hidden";
+    }
+    if (!open && d.open) d.close();
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onClose={() => {
+        document.documentElement.style.overflow = "";
+        onClose();
+      }}
+      onClick={(e) => e.target === ref.current && onClose()}
+      className="guia-sheet m-0 mt-auto max-h-[88svh] w-full max-w-none overflow-hidden rounded-t-[1.75rem] bg-paper p-0 text-ink shadow-2xl backdrop:bg-sea-ink/45 backdrop:backdrop-blur-[2px] md:m-auto md:max-w-[36rem] md:rounded-[1.75rem]"
+    >
+      <div className="flex max-h-[88svh] flex-col">
+        <div className="relative flex items-center justify-between gap-4 border-b border-sea/8 px-6 py-4">
+          <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-sea/15 md:hidden" />
+          <p className="font-serif text-xl text-sea">{title}</p>
+          <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full text-sea transition-colors hover:bg-sand/70" aria-label="Fechar">
+            <X className="size-5" strokeWidth={1.6} />
+          </button>
+        </div>
+        <div className="overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">{children}</div>
+      </div>
+    </dialog>
+  );
 }

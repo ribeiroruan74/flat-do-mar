@@ -11,6 +11,8 @@ export type Weather = {
   current: { time: string; temperature: number; apparent: number; code: number; isDay: boolean };
   /** probabilidade de chuva e UV na hora atual */
   now: { rainProb: number | null; uv: number | null };
+  /** previsão hora a hora (chuva e UV), para sugerir o melhor período de praia */
+  hourly: { time: string; rain: number | null; uv: number | null }[];
   daily: {
     date: string;
     code: number;
@@ -23,7 +25,7 @@ export type Weather = {
   }[];
 };
 
-const CACHE_KEY = "fdm-guia-clima-v1";
+const CACHE_KEY = "fdm-guia-clima-v2";
 const TTL = 30 * 60 * 1000;
 
 export async function getWeather(): Promise<Weather> {
@@ -66,6 +68,7 @@ export async function getWeather(): Promise<Weather> {
       rainProb: hourIdx >= 0 ? j.hourly.precipitation_probability[hourIdx] : null,
       uv: hourIdx >= 0 ? j.hourly.uv_index[hourIdx] : null,
     },
+    hourly: (j.hourly.time as string[]).map((time, i) => ({ time, rain: j.hourly.precipitation_probability[i], uv: j.hourly.uv_index[i] })),
     daily: (j.daily.time as string[]).map((date, i) => ({
       date,
       code: j.daily.weather_code[i],

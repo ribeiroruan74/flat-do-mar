@@ -11,7 +11,7 @@ const LeafletMap = dynamic(() => import("./LeafletMap"), {
   loading: () => <MapPlaceholder text="Carregando mapa…" />,
 });
 
-const filters: Category[] = ["praias", "passeios", "conveniencias", "servicos"];
+const filters: Category[] = ["gastronomia", "praias", "passeios", "compras", "bem-estar", "servicos"];
 
 export function MapSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export function MapSection() {
   return (
     <section id="mapa" aria-labelledby="mapa-titulo" className="section-y bg-sand/45">
       <div className="container-x">
-        <SectionHead id="mapa-titulo" kicker="Mapa da região" title="Tudo a partir do Makia." intro="Toque em um ponto para ver a distância aproximada e abrir a rota no Google Maps. Use os filtros para escolher o que ver." />
+        <SectionHead id="mapa-titulo" kicker="Mapa da região" title="Tudo a partir do Makia." intro="Toque em um ponto para ver a distância e abrir a rota. Use os filtros para escolher o que ver." />
 
         <Reveal className="mt-8">
           <div role="group" aria-label="Filtrar locais por categoria" className="flex flex-wrap gap-2">

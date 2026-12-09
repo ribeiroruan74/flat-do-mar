@@ -149,16 +149,17 @@ public/images/    fotos otimizadas em WebP
 
 ## 9. Guia do hóspede (`/guia`)
 
-Concierge digital para quem já está hospedado: clima, maré, onde comer, praias, passeios, conveniências, mapa e roteiros.
+Concierge digital para quem já está hospedado, com visual de hotel boutique: hero com foto, informações rápidas, clima e maré do dia, tábua de maré, gastronomia (Empório e arredores / Muro Alto / Centrinho), praias, passeios, massagem no Makia, itens do flat, mapa, roteiros e serviços. No celular há uma barra inferior fixa (Início, Explorar, Marés, Mapa); no desktop, navegação superior. Detalhes extras abrem em painéis (bottom sheet) ou em "Saiba mais".
 
 | Parte | Onde fica |
 |---|---|
 | Página | `src/app/guia/page.tsx` |
 | Componentes | `src/components/guia/` |
-| **Base editável** (restaurantes, praias, passeios, serviços, roteiros, fotos) | `src/content/guia.ts` |
-| Tábua de marés (dados) | `public/data/mares/suape.json` |
-| Importador da tábua | `scripts/importar-mares.mjs` |
+| **Base editável** (restaurantes, praias, passeios, massagem, itens do flat, mapa, roteiros, fotos) | `src/content/guia.ts` |
+| Tábua de marés oficial (opcional) | `public/data/mares/suape.json` + `scripts/importar-mares.mjs` |
 | Fotos do guia | `public/images/guia-*.webp` |
+
+**Para editar sem mexer nos componentes:** tudo está em `src/content/guia.ts`. Horário, telefone e WhatsApp de terceiros ficam guardados com `confirmado: false` e só aparecem no site quando trocados para `true`. A massagem tem campos próprios (`massagem.whatsapp`, `comoAgendar`, `modalidades`); com o WhatsApp vazio, o botão abre a orientação de falar com os anfitriões.
 
 ### Clima
 Open-Meteo, direto do navegador (sem chave), para as coordenadas da portaria do Makia, no fuso America/Recife. Cache de 30 min no `localStorage`; se a API falhar, a seção mostra aviso e botão “Tentar novamente”.
@@ -172,13 +173,21 @@ Para importar a tábua oficial (opcional, anual): transcreva as preamares/baixa-
 ### O que só aparece depois de confirmado
 A lista de pendências sai no console do navegador em modo de desenvolvimento (`console.table`).
 
-### Pendências do guia (09/12/2026)
-| Item | Situação |
+### Pendências do guia (09/12/2026) — para os anfitriões
+| Item | O que falta |
 |---|---|
-| Tábua oficial de Suape | Opcional: o site já usa a previsão automática. O site da Marinha bloqueia acesso automático (verificação anti-robô) |
-| Acesso de pedestres à praia | Coordenada do ponto no mapa é aproximada; distância 300–350 m informada pelos anfitriões |
-| Farmácia e UPA | Confirmar horário, telefone e se a UPA funciona 24 h |
-| Empório Muro Alto | Confirmar condições de entrega/retirada no site |
+| Massagem no Makia | WhatsApp/forma de agendamento, modalidades, duração, valores e uma foto real do espaço (hoje a foto é ilustrativa) |
+| WhatsApp dos anfitriões | `NEXT_PUBLIC_WHATSAPP_NUMBER` está vazio; sem ele, "Falar com os anfitriões" abre o Airbnb |
+| Restaurantes (todos) | Horários e WhatsApp confirmados com cada casa; links de cardápio; fotos autorizadas |
+| Tomassa / Frisabor | Confirmar se ficam dentro do Empório ou na praça comercial ao lado (o guia diz "praça comercial ao lado") |
+| Tomassake | Não localizado no Google Maps em Muro Alto — confirmar se existe e onde fica |
+| Fat Brad | Google Maps indica "temporariamente fechado" (o guia mostra o aviso) |
+| Restaurante Marulhos | Confirmar se atende quem não está hospedado no resort |
+| Restaurantes de hotéis/beach clubs | Indicar quais recebem visitantes externos para incluir |
+| Acesso de pedestres à praia | Coordenada exata do acesso (no mapa está aproximada) |
+| Farmácia e UPA | Horário, telefone e se a UPA funciona 24 h |
+| Fotos do flat e do Makia | Rooftop, acesso à praia, cadeiras e guarda-sol (o guia usa só a foto da varanda e da piscina) |
+| Tábua oficial de Suape | Opcional: o site já usa a previsão automática |
 
 ### Fotos do guia
-Todas da Wikimedia Commons, com licença livre e crédito visível sobre cada foto: Ministério do Turismo/MTur Destinos (domínio público), Vi Neves (CC BY 2.0), Rosanetur (CC BY 2.0), Thewriter47 (CC BY-SA 3.0) e Nathalia Verony (CC BY-SA 3.0). Nenhuma foi gerada por IA e nenhuma representa um estabelecimento específico.
+Todas da Wikimedia Commons, com licença livre e crédito visível sobre cada foto: Ministério do Turismo/MTur Destinos (domínio público), Vi Neves (CC BY 2.0), Rosanetur (CC BY 2.0), Leandro Neumann Ciuffo (CC BY 2.0), Robson Romeiro (CC BY-SA 4.0), Thewriter47 (CC BY-SA 3.0), Nathalia Verony (CC BY-SA 3.0), "Just a Brazilian man" (CC BY 2.0) e Basile Morin (CC BY-SA 4.0). A moqueca e a sala de massagem estão marcadas no site como **imagem ilustrativa**. Nenhuma foto foi gerada por IA nem é apresentada como foto de um estabelecimento.

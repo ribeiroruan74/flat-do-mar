@@ -8,7 +8,7 @@ import { favorableWindows, hasCoverage } from "@/lib/guia/tides";
 import { addDaysISO, diaCurto, hora, localToDate, todayISO } from "@/lib/guia/time";
 import { sunTimes } from "@/lib/guia/sun";
 import { useGuia } from "./GuiaData";
-import { SectionHead } from "./ui";
+import { GuideImg, PhotoCredit, SectionHead } from "./ui";
 import { Reveal } from "../Reveal";
 
 const tabIcons = { perfeito: Sun, romantico: Heart, familia: Users } as const;
@@ -43,7 +43,7 @@ export function Itineraries() {
   return (
     <section id="roteiros" aria-labelledby="roteiros-titulo" className="section-y">
       <div className="container-x">
-        <SectionHead id="roteiros-titulo" kicker="Roteiros sugeridos" title="Três jeitos de viver um dia aqui." intro="Escolha o roteiro e o dia: as sugestões se ajustam à previsão do tempo e à tábua de maré disponível." />
+        <SectionHead id="roteiros-titulo" kicker="Roteiros sugeridos" title="Três jeitos de viver um dia aqui." intro="Escolha o roteiro e o dia: as sugestões se ajustam à previsão do tempo e à maré." />
 
         <Reveal className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div role="tablist" aria-label="Roteiros" className="inline-flex flex-wrap gap-2">
@@ -77,7 +77,12 @@ export function Itineraries() {
         <div id="roteiro-painel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-8">
           <AnimatePresence mode="wait">
             <motion.div key={tab + date} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
-              <p className="font-serif text-2xl text-sea">{it.tom}</p>
+              <div className="relative mb-10 overflow-hidden rounded-[1.75rem]">
+                <GuideImg photo={it.foto} sizes="(min-width: 1280px) 78rem, 100vw" className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]" />
+                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgb(15_42_50/0.8)_100%)]" />
+                <p className="absolute inset-x-0 bottom-0 max-w-[30ch] p-6 font-serif text-[clamp(1.5rem,3vw,2.2rem)] leading-tight text-paper md:p-10">{it.tom}</p>
+                <PhotoCredit photo={it.foto} className="right-3 top-3" />
+              </div>
               {wDay && (
                 <p className="mt-2 text-[0.9rem] text-ink-soft">
                   Previsão: {Math.round(wDay.tMin)}°–{Math.round(wDay.tMax)}°, chuva {wDay.rainProb ?? "—"}%.
