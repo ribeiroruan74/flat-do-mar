@@ -11,6 +11,7 @@ const links = [
   { href: "#makia", label: "Makia Beach" },
   { href: "#localizacao", label: "Localização" },
   { href: "#perguntas", label: "Perguntas" },
+  { href: "/guia/", label: "Guia do hóspede" },
 ];
 
 export function Header() {

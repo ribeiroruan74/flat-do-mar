@@ -1,0 +1,13 @@
+{
+  "estacao": {
+    "nome": "Porto de Suape (PE)",
+    "fonte": "Marinha do Brasil — Centro de Hidrografia da Marinha (CHM), Tábuas das Marés",
+    "fonteUrl": "https://www.marinha.mil.br/chm/dados-do-segnav-publicacoes/tabuas-das-mares",
+    "referencia": "Alturas em metros acima do nível de redução (NR) da estação",
+    "fuso": "-03:00",
+    "aplicabilidade": "Suape é a estação oficial da Marinha mais próxima de Muro Alto (cerca de 7 km ao norte, em linha reta). Os horários e alturas nas praias são aproximados: podem diferir alguns minutos e alguns centímetros da estação."
+  },
+  "anos": [],
+  "atualizadoEm": null,
+  "extremos": []
+}

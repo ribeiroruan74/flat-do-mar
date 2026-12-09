@@ -26,6 +26,9 @@ export function Footer() {
               </li>
             )}
             <li>
+              <a href="/guia/" className="link-underline">Guia do hóspede</a>
+            </li>
+            <li>
               <a href={site.airbnbUrl} target="_blank" rel="noopener noreferrer" className="link-underline">Anúncio no Airbnb</a>
             </li>
             <li>

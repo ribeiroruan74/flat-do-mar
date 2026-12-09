@@ -104,3 +104,44 @@
 @media (max-width: 767px) {
   body { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 }
+
+/* ───────────── Guia do hóspede ───────────── */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.cat-base { background: #173c47; }
+.cat-praias { background: #2f7f8c; }
+.cat-comer { background: #c2703d; }
+.cat-passeios { background: #667c69; }
+.cat-conveniencias { background: #b08a4a; }
+.cat-servicos { background: #9b3d3d; }
+
+.gm-pin {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 12px rgb(15 42 50 / 0.35);
+  transition: transform 0.3s var(--ease-calm);
+}
+.gm-pin:hover { transform: scale(1.15); }
+.gm-pin-base { width: 30px; height: 30px; box-shadow: 0 0 0 6px rgb(23 60 71 / 0.18), 0 6px 16px rgb(15 42 50 / 0.4); }
+
+.guia-map { font-family: var(--font-sans); }
+.guia-map .leaflet-tile-pane { filter: saturate(0.75) contrast(0.95) brightness(1.03); }
+.guia-map .leaflet-popup-content-wrapper { border-radius: 1.1rem; box-shadow: 0 20px 40px -18px rgb(15 42 50 / 0.45); }
+.guia-map .leaflet-popup-content { margin: 1rem 1.1rem; font-size: 0.9rem; line-height: 1.45; color: var(--color-ink); }
+.guia-map .leaflet-container a.leaflet-popup-close-button { width: 32px; height: 32px; font-size: 20px; }
+.gm-cat { margin: 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-leaf-ink); }
+.gm-name { margin: 0.2rem 0 0; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.15; color: var(--color-sea); }
+.gm-desc { margin: 0.45rem 0 0 !important; color: var(--color-ink-soft); }
+.gm-dist { margin: 0.55rem 0 0 !important; font-weight: 600; color: var(--color-sea); }
+.gm-warn { margin: 0.5rem 0 0 !important; font-size: 0.8rem; color: #6b4a12; }
+.guia-map a.gm-btn {
+  display: inline-flex; margin-top: 0.8rem; padding: 0.55rem 0.95rem; border-radius: 999px;
+  background: var(--color-sea); color: var(--color-paper); font-weight: 600; font-size: 0.82rem; text-decoration: none;
+}
+.guia-map a.gm-btn:hover { background: var(--color-sea-ink); }
+/* Garante que nada do guia gere rolagem lateral no celular */
+html:has(.guia-root), html:has(.guia-root) body { overflow-x: clip; }
