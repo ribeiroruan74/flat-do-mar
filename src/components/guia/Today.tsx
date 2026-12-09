@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, RefreshCw, Sparkles, Sun, Sunrise, Sunset, Thermometer } from "lucide-react";
 import { guiaMeta, experiences } from "@/content/guia";
 import { describe, uvLabel, type Weather } from "@/lib/guia/weather";
-import { favorableWindows, nextEvent, trend, type TideEvent } from "@/lib/guia/tides";
+import { favorableWindows, nextEvent, trend, type TideEvent, type TideSource } from "@/lib/guia/tides";
 import { addDaysISO, diaCurto, diaLongo, fmtMetros, hora, localToDate, semana, todayISO } from "@/lib/guia/time";
 import { sunTimes } from "@/lib/guia/sun";
 import { useGuia } from "./GuiaData";
@@ -23,22 +23,36 @@ function daylightFor(dateISO: string, w: Weather | null) {
 }
 
 /** Recomendação contextual — só afirma o que os dados sustentam. */
-function recommendations(w: Weather | null, ev: TideEvent[], tidesOk: boolean, now: number): string[] {
+function recommendations(w: Weather | null, ev: TideEvent[], tidesOk: boolean, now: number, source: TideSource | null): string[] {
   const out: string[] = [];
   const today = todayISO(new Date(now));
   const day = w?.daily.find((d) => d.date === today);
   const daylight = daylightFor(today, w);
 
   if (tidesOk) {
-    const wins = favorableWindows(ev, today, daylight).filter((x) => x.end.getTime() > now);
+    const allToday = favorableWindows(ev, today, daylight, source ?? "marinha");
+    const wins = allToday.filter((x) => x.end.getTime() > now);
+    const tomorrow = addDaysISO(today, 1);
+    const nextWin = favorableWindows(ev, tomorrow, daylightFor(tomorrow, w), source ?? "marinha")[0];
     if (wins.length) {
       const x = wins[0];
       const agora = x.start.getTime() <= now;
+      const ref = source === "modelo" ? `baixa-mar prevista às ${hora(x.min.date)}` : `mínima de ${fmtMetros(x.min.h)} às ${hora(x.min.date)}, na estação de Suape`;
       out.push(
-        `${agora ? "Agora" : "Hoje"} a maré está ${agora ? "" : "prevista "}baixa o suficiente para as piscinas naturais ${agora ? `até cerca de ${hora(x.end)}` : `entre ${hora(x.start)} e ${hora(x.end)}`} (mínima de ${fmtMetros(x.min.h)} às ${hora(x.min.date)}, na estação de Suape). Bom momento para caminhar até o Pontal do Cupe.`,
+        source === "modelo"
+          ? `${agora ? "Agora" : "Hoje"} a maré está ${agora ? "baixa" : "prevista baixa"} ${agora ? `até cerca de ${hora(x.end)}` : `entre ${hora(x.start)} e ${hora(x.end)}`} (${ref}). Bom momento para caminhar até o Pontal do Cupe — confira o mar ao chegar.`
+          : `${agora ? "Agora" : "Hoje"} a maré está ${agora ? "" : "prevista "}baixa o suficiente para as piscinas naturais ${agora ? `até cerca de ${hora(x.end)}` : `entre ${hora(x.start)} e ${hora(x.end)}`} (${ref}). Bom momento para caminhar até o Pontal do Cupe.`,
+      );
+    } else if (allToday.length) {
+      out.push(
+        `A janela de maré baixa de hoje já passou.${nextWin ? ` A próxima com luz do dia está prevista para amanhã, entre ${hora(nextWin.start)} e ${hora(nextWin.end)}.` : ""}`,
       );
     } else {
-      out.push("Hoje, durante o dia, a maré não fica abaixo de 0,5 m na estação de Suape — as piscinas naturais tendem a ficar menos aparentes. Que tal aproveitar as piscinas e o rooftop do Makia?");
+      out.push(
+        source === "modelo"
+          ? "Hoje não há maré baixa prevista com luz do dia. Que tal aproveitar as piscinas e o rooftop do Makia e deixar o Cupe para outro dia?"
+          : "Hoje, durante o dia, a maré não fica abaixo de 0,5 m na estação de Suape — as piscinas naturais tendem a ficar menos aparentes. Que tal aproveitar as piscinas e o rooftop do Makia?",
+      );
     }
   }
 
@@ -56,14 +70,14 @@ function recommendations(w: Weather | null, ev: TideEvent[], tidesOk: boolean, n
 }
 
 export function Today() {
-  const { weather: w, weatherStatus, retryWeather, tideEvents, tideStatus, tidesEmpty, now } = useGuia();
+  const { weather: w, weatherStatus, retryWeather, tideEvents, tideStatus, tidesEmpty, tideSource, now } = useGuia();
   const today = todayISO(new Date(now));
   const day = w?.daily.find((d) => d.date === today);
   const tidesOk = tideStatus === "ready" && !tidesEmpty;
   const nextHigh = tidesOk ? nextEvent(tideEvents, "alta", now) : null;
   const nextLow = tidesOk ? nextEvent(tideEvents, "baixa", now) : null;
   const tr = tidesOk ? trend(tideEvents, now) : null;
-  const recs = recommendations(w, tideEvents, tidesOk, now);
+  const recs = recommendations(w, tideEvents, tidesOk, now, tideSource);
 
   return (
     <section id="hoje" aria-labelledby="hoje-titulo" className="section-y bg-sea text-paper">
@@ -114,13 +128,13 @@ export function Today() {
           <div className="grid gap-4 lg:col-span-7">
             <Reveal delay={0.05} className="rounded-3xl bg-paper/[0.07] p-6 ring-1 ring-paper/10 md:p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-sans text-sm font-semibold tracking-normal text-sand">Maré · estação Porto de Suape</h3>
+                <h3 className="font-sans text-sm font-semibold tracking-normal text-sand">{tideSource === "modelo" ? "Maré · previsão automática" : "Maré · estação Porto de Suape"}</h3>
                 {tr && <p className="text-sm text-paper/70">Agora: {tr}</p>}
               </div>
               {tideStatus === "loading" && <p className="mt-4 text-paper/70">Carregando tábua de marés…</p>}
               {(tideStatus === "error" || tidesEmpty) && (
                 <p role="status" className="mt-4 text-paper/85">
-                  Os dados oficiais de maré ainda não estão disponíveis neste guia. Consulte a{" "}
+                  Não foi possível carregar a previsão de maré agora. Consulte a{" "}
                   <a className="link-underline" href="https://www.marinha.mil.br/chm/dados-do-segnav-publicacoes/tabuas-das-mares" target="_blank" rel="noopener noreferrer">
                     tábua da Marinha do Brasil
                   </a>{" "}
@@ -133,7 +147,13 @@ export function Today() {
                   <TideBox type="baixa" e={nextLow} />
                 </div>
               )}
-              {tidesOk && <p className="mt-4 text-xs text-paper/55">Previsão oficial para Suape; nas praias, horários e alturas são aproximados.</p>}
+              {tidesOk && (
+                <p className="mt-4 text-xs text-paper/55">
+                  {tideSource === "modelo"
+                    ? "Previsão automática (Open-Meteo Marine), atualizada várias vezes ao dia. Alturas em relação ao nível médio do mar; horários aproximados."
+                    : "Previsão oficial para Suape; nas praias, horários e alturas são aproximados."}
+                </p>
+              )}
             </Reveal>
 
             <Reveal delay={0.1} className="rounded-3xl bg-sand p-6 text-sea md:p-8">

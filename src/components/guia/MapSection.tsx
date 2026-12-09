@@ -11,7 +11,7 @@ const LeafletMap = dynamic(() => import("./LeafletMap"), {
   loading: () => <MapPlaceholder text="Carregando mapa…" />,
 });
 
-const filters: Category[] = ["praias", "comer", "passeios", "conveniencias", "servicos"];
+const filters: Category[] = ["praias", "passeios", "conveniencias", "servicos"];
 
 export function MapSection() {
   const ref = useRef<HTMLDivElement>(null);

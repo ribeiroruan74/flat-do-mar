@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getWeather, type Weather } from "@/lib/guia/weather";
-import { events, loadTides, type TideDB, type TideEvent } from "@/lib/guia/tides";
-import { pendencias } from "@/content/guia";
+import { events, hasCoverage, loadModelTides, loadTides, type Extreme, type TideDB, type TideEvent, type TideSource } from "@/lib/guia/tides";
+import { guiaMeta, pendencias } from "@/content/guia";
+import { todayISO } from "@/lib/guia/time";
 
 type Status = "loading" | "ready" | "error";
 
@@ -14,6 +15,10 @@ type Ctx = {
   tideDb: TideDB | null;
   tideEvents: TideEvent[];
   tideStatus: Status;
+  /** de onde vieram os dados de maré em uso */
+  tideSource: TideSource | null;
+  /** quando a previsão automática foi obtida */
+  tideFetchedAt: number | null;
   /** true quando a base oficial ainda não tem dados carregados */
   tidesEmpty: boolean;
   now: number;
@@ -26,6 +31,9 @@ export function GuiaDataProvider({ children }: { children: React.ReactNode }) {
   const [weatherStatus, setWS] = useState<Status>("loading");
   const [tideDb, setTideDb] = useState<TideDB | null>(null);
   const [tideStatus, setTS] = useState<Status>("loading");
+  const [extremos, setExtremos] = useState<Extreme[]>([]);
+  const [tideSource, setTideSource] = useState<TideSource | null>(null);
+  const [tideFetchedAt, setTideFetchedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const loadWeather = useCallback(() => {
@@ -40,19 +48,36 @@ export function GuiaDataProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     loadWeather();
-    loadTides()
-      .then((db) => {
+    // 1º a tábua oficial; se ela não cobre hoje, previsão automática (Open-Meteo Marine)
+    (async () => {
+      let db: TideDB | null = null;
+      try {
+        db = await loadTides();
         setTideDb(db);
+        if (hasCoverage(events(db.extremos), todayISO())) {
+          setExtremos(db.extremos);
+          setTideSource("marinha");
+          setTS("ready");
+          return;
+        }
+      } catch {}
+      try {
+        const m = await loadModelTides(guiaMeta.makia[0], guiaMeta.makia[1]);
+        setExtremos(m.extremos);
+        setTideFetchedAt(m.fetchedAt);
+        setTideSource("modelo");
         setTS("ready");
-      })
-      .catch(() => setTS("error"));
+      } catch {
+        setTS(db ? "ready" : "error");
+      }
+    })();
     const id = setInterval(() => setNow(Date.now()), 60000);
     // Uso interno: lista o que ainda precisa ser confirmado pelos anfitriões.
     if (process.env.NODE_ENV !== "production") console.table(pendencias());
     return () => clearInterval(id);
   }, [loadWeather]);
 
-  const tideEvents = useMemo(() => (tideDb ? events(tideDb) : []), [tideDb]);
+  const tideEvents = useMemo(() => events(extremos), [extremos]);
 
   return (
     <C.Provider
@@ -63,6 +88,8 @@ export function GuiaDataProvider({ children }: { children: React.ReactNode }) {
         tideDb,
         tideEvents,
         tideStatus,
+        tideSource,
+        tideFetchedAt,
         tidesEmpty: tideStatus === "ready" && tideEvents.length === 0,
         now,
       }}

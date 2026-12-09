@@ -11,7 +11,8 @@ import { SectionHead } from "./ui";
 import { Reveal } from "../Reveal";
 
 export function TideSection() {
-  const { tideDb, tideEvents, tideStatus, tidesEmpty, weather, now } = useGuia();
+  const { tideDb, tideEvents, tideStatus, tidesEmpty, tideSource, tideFetchedAt, weather, now } = useGuia();
+  const modelo = tideSource === "modelo";
   const today = todayISO(new Date(now));
   const [date, setDate] = useState(today);
   const week = Array.from({ length: 7 }, (_, i) => addDaysISO(today, i));
@@ -24,7 +25,7 @@ export function TideSection() {
 
   const ok = tideStatus === "ready" && !tidesEmpty && hasCoverage(tideEvents, date);
   const dayEvents = ok ? eventsOn(tideEvents, date) : [];
-  const windows = ok ? favorableWindows(tideEvents, date, daylight) : [];
+  const windows = ok ? favorableWindows(tideEvents, date, daylight, tideSource ?? "marinha") : [];
 
   return (
     <section id="mare" aria-labelledby="mare-titulo" className="section-y">
@@ -88,9 +89,11 @@ export function TideSection() {
                   <p className="font-semibold">Dados de maré indisponíveis para esta data.</p>
                   <p className="mt-1 text-[0.95rem] text-sea/80">
                     {tidesEmpty || tideStatus === "error"
-                      ? "A tábua oficial da Marinha ainda não foi carregada neste guia. "
-                      : "Esta data está fora do período carregado da tábua oficial. "}
-                    Não exibimos horários estimados. Consulte a{" "}
+                      ? "Não foi possível carregar a previsão de maré agora. "
+                      : modelo
+                        ? "A previsão automática cobre só os próximos 8 dias. "
+                        : "Esta data está fora do período carregado da tábua oficial. "}
+                    Para outras datas, consulte a{" "}
                     <a className="link-underline" href="https://www.marinha.mil.br/chm/dados-do-segnav-publicacoes/tabuas-das-mares" target="_blank" rel="noopener noreferrer">
                       tábua da Marinha do Brasil
                     </a>{" "}
@@ -102,7 +105,7 @@ export function TideSection() {
 
             {ok && (
               <>
-                <TideChart events={tideEvents} date={date} daylight={daylight} windows={windows} now={date === today ? now : null} />
+                <TideChart events={tideEvents} date={date} daylight={daylight} windows={windows} now={date === today ? now : null} showThreshold={!modelo} />
                 <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {dayEvents.map((e) => (
                     <li key={e.date.getTime()} className={`rounded-2xl p-4 ${e.type === "alta" ? "bg-sea text-paper" : "bg-sand/70 text-sea"}`}>
@@ -122,9 +125,13 @@ export function TideSection() {
           <div className="grid content-start gap-4 lg:col-span-4">
             <Reveal delay={0.05} className="rounded-3xl bg-leaf/12 p-6 text-sea">
               <h3 className="font-sans text-sm font-semibold tracking-normal text-leaf-ink">Janelas para as piscinas naturais</h3>
-              {!ok && <p className="mt-3 text-[0.95rem]">Sem dados oficiais para esta data.</p>}
+              {!ok && <p className="mt-3 text-[0.95rem]">Sem previsão de maré para esta data.</p>}
               {ok && windows.length === 0 && (
-                <p className="mt-3 text-[0.95rem]">Nesta data, durante o dia, a maré prevista não fica abaixo de {fmtMetros(POOL_THRESHOLD)}. As piscinas tendem a ficar menos aparentes.</p>
+                <p className="mt-3 text-[0.95rem]">
+                  {modelo
+                    ? "Nesta data não há maré baixa prevista com luz do dia."
+                    : `Nesta data, durante o dia, a maré prevista não fica abaixo de ${fmtMetros(POOL_THRESHOLD)}. As piscinas tendem a ficar menos aparentes.`}
+                </p>
               )}
               {ok && windows.length > 0 && (
                 <ul className="mt-3 space-y-3">
@@ -133,13 +140,15 @@ export function TideSection() {
                       <p className="font-serif text-2xl">
                         {hora(w.start)} – {hora(w.end)}
                       </p>
-                      <p className="text-[0.9rem] text-sea/75">mínima de {fmtMetros(w.min.h)} às {hora(w.min.date)}</p>
+                      <p className="text-[0.9rem] text-sea/75">{modelo ? `baixa-mar às ${hora(w.min.date)}` : `mínima de ${fmtMetros(w.min.h)} às ${hora(w.min.date)}`}</p>
                     </li>
                   ))}
                 </ul>
               )}
               <p className="mt-4 text-xs text-sea/70">
-                Critério: maré prevista até {fmtMetros(POOL_THRESHOLD)} em Suape e com luz do dia — referência usada por jangadeiros. Quanto mais perto de 0 m, melhor.
+                {modelo
+                  ? "Critério: 1h30 antes e depois de cada maré baixa com luz do dia. Confirme as condições com os jangadeiros e observe o mar ao chegar."
+                  : `Critério: maré prevista até ${fmtMetros(POOL_THRESHOLD)} em Suape e com luz do dia — referência usada por jangadeiros. Quanto mais perto de 0 m, melhor.`}
               </p>
             </Reveal>
 
@@ -158,12 +167,28 @@ export function TideSection() {
         <Reveal className="mt-6 flex gap-3 rounded-2xl border border-sea/12 p-5 text-[0.88rem] text-ink/75">
           <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-leaf-ink" strokeWidth={1.7} />
           <div className="space-y-1.5">
-            <p>
-              <strong className="text-sea">Fonte:</strong> {tideDb?.estacao.fonte ?? "Marinha do Brasil — Tábuas das Marés"} · estação {tideDb?.estacao.nome ?? "Porto de Suape (PE)"}
-              {tideDb?.anos.length ? ` · ano(s) ${tideDb.anos.join(", ")}` : ""}
-              {tideDb?.atualizadoEm ? ` · base atualizada em ${tideDb.atualizadoEm.split("-").reverse().join("/")}` : " · base ainda não carregada"}.
-            </p>
-            <p>{tideDb?.estacao.aplicabilidade ?? "Os horários e alturas nas praias são aproximados em relação à estação."} A curva do gráfico liga os extremos oficiais apenas para visualização.</p>
+            {modelo ? (
+              <>
+                <p>
+                  <strong className="text-sea">Fonte:</strong> previsão automática da{" "}
+                  <a className="link-underline" href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener noreferrer">Open-Meteo Marine API</a>{" "}
+                  (modelo oceânico global, nível do mar com maré), para o mar em frente a Muro Alto
+                  {tideFetchedAt ? ` · obtida às ${hora(new Date(tideFetchedAt))}` : ""} · atualizada várias vezes ao dia.
+                </p>
+                <p>
+                  É uma previsão por modelo, não a tábua oficial da Marinha: os horários podem diferir alguns minutos, e as alturas são medidas em relação ao nível médio do mar (por isso aparecem valores negativos na maré baixa e não se comparam aos números da tábua impressa). Quando a tábua oficial de Suape estiver importada no guia, ela passa a ser usada automaticamente.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  <strong className="text-sea">Fonte:</strong> {tideDb?.estacao.fonte ?? "Marinha do Brasil — Tábuas das Marés"} · estação {tideDb?.estacao.nome ?? "Porto de Suape (PE)"}
+                  {tideDb?.anos.length ? ` · ano(s) ${tideDb.anos.join(", ")}` : ""}
+                  {tideDb?.atualizadoEm ? ` · base atualizada em ${tideDb.atualizadoEm.split("-").reverse().join("/")}` : ""}.
+                </p>
+                <p>{tideDb?.estacao.aplicabilidade ?? "Os horários e alturas nas praias são aproximados em relação à estação."} A curva do gráfico liga os extremos oficiais apenas para visualização.</p>
+              </>
+            )}
             <p>Estas informações não substituem a orientação de guarda-vidas, jangadeiros e profissionais locais, nem garantem condições seguras de banho.</p>
           </div>
         </Reveal>
@@ -180,12 +205,14 @@ function TideChart({
   daylight,
   windows,
   now,
+  showThreshold,
 }: {
   events: TideEvent[];
   date: string;
   daylight: { sunrise: Date; sunset: Date };
   windows: { start: Date; end: Date }[];
   now: number | null;
+  showThreshold: boolean;
 }) {
   const W = 720;
   const H = 260;
@@ -196,8 +223,9 @@ function TideChart({
     const h = heightAt(events, start + m * 60000);
     if (h != null) pts.push([m, h]);
   }
-  const maxH = Math.max(2.8, ...pts.map((p) => p[1]) ) + 0.2;
-  const minH = Math.min(-0.2, ...pts.map((p) => p[1]));
+  const maxH = Math.max(showThreshold ? 2.8 : 1.4, ...pts.map((p) => p[1])) + 0.2;
+  const minH = Math.min(-0.2, ...pts.map((p) => p[1])) - (showThreshold ? 0 : 0.2);
+  const gridLines = [-1, 0, 1, 2, 3].filter((h) => h > minH && h < maxH);
   const x = (m: number) => pad.l + (m / 1440) * (W - pad.l - pad.r);
   const y = (h: number) => pad.t + (1 - (h - minH) / (maxH - minH)) * (H - pad.t - pad.b);
   const line = pts.map(([m, h], i) => `${i ? "L" : "M"}${x(m).toFixed(1)},${y(h).toFixed(1)}`).join(" ");
@@ -227,14 +255,18 @@ function TideChart({
           <rect key={w.start.getTime()} x={x(minutesOfDay(w.start))} y={pad.t} width={x(minutesOfDay(w.end)) - x(minutesOfDay(w.start))} height={H - pad.t - pad.b} fill="#667c69" opacity="0.22" rx="4" />
         ))}
         {/* grade */}
-        {[0, 1, 2].map((h) => (
+        {gridLines.map((h) => (
           <g key={h}>
             <line x1={pad.l} x2={W - pad.r} y1={y(h)} y2={y(h)} stroke="#173c47" strokeOpacity="0.08" />
             <text x={pad.l - 8} y={y(h) + 4} textAnchor="end" fontSize="11" fill="#55605b">{h} m</text>
           </g>
         ))}
-        <line x1={pad.l} x2={W - pad.r} y1={y(POOL_THRESHOLD)} y2={y(POOL_THRESHOLD)} stroke="#4f6354" strokeDasharray="4 4" strokeOpacity="0.7" />
-        <text x={W - pad.r} y={y(POOL_THRESHOLD) - 5} textAnchor="end" fontSize="10.5" fill="#4f6354">{POOL_THRESHOLD.toLocaleString("pt-BR")} m · piscinas</text>
+        {showThreshold && (
+          <>
+            <line x1={pad.l} x2={W - pad.r} y1={y(POOL_THRESHOLD)} y2={y(POOL_THRESHOLD)} stroke="#4f6354" strokeDasharray="4 4" strokeOpacity="0.7" />
+            <text x={W - pad.r} y={y(POOL_THRESHOLD) - 5} textAnchor="end" fontSize="10.5" fill="#4f6354">{POOL_THRESHOLD.toLocaleString("pt-BR")} m · piscinas</text>
+          </>
+        )}
         {ticks.map((t) => (
           <text key={t} x={x(t * 60)} y={H - 8} textAnchor="middle" fontSize="11" fill="#55605b">{String(t).padStart(2, "0")}h</text>
         ))}
@@ -246,7 +278,7 @@ function TideChart({
             <g key={e.date.getTime()}>
               <circle cx={x(m)} cy={y(e.h)} r="4.5" fill={e.type === "alta" ? "#173c47" : "#667c69"} stroke="#fff" strokeWidth="2" />
               <text x={x(m)} y={e.type === "alta" ? y(e.h) - 10 : y(e.h) + 18} textAnchor={m < 90 ? "start" : m > 1290 ? "end" : "middle"} fontSize="11.5" fontWeight="600" fill="#173c47">
-                {hora(e.date)} · {e.h.toLocaleString("pt-BR")} m
+                {hora(e.date)} · {e.h.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} m
               </text>
             </g>
           );

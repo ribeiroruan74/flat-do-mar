@@ -14,7 +14,7 @@ import { Reveal } from "../Reveal";
 const tabIcons = { perfeito: Sun, romantico: Heart, familia: Users } as const;
 
 export function Itineraries() {
-  const { weather, tideEvents, tideStatus, tidesEmpty, now } = useGuia();
+  const { weather, tideEvents, tideStatus, tidesEmpty, tideSource, now } = useGuia();
   const [tab, setTab] = useState(itineraries[0].id);
   const today = todayISO(new Date(now));
   const [date, setDate] = useState(today);
@@ -26,13 +26,13 @@ export function Itineraries() {
     ? { sunrise: localToDate(wDay.sunrise), sunset: localToDate(wDay.sunset) }
     : sunTimes(date, guiaMeta.makia[0], guiaMeta.makia[1]);
   const tidesOk = tideStatus === "ready" && !tidesEmpty && hasCoverage(tideEvents, date);
-  const wins = tidesOk ? favorableWindows(tideEvents, date, daylight) : [];
+  const wins = tidesOk ? favorableWindows(tideEvents, date, daylight, tideSource ?? "marinha") : [];
   const rainy = (wDay?.rainProb ?? 0) >= 60;
 
   function adapt(s: Step): { note?: string; alt?: string; icon?: React.ReactNode } {
     if (s.requer === "mare-baixa") {
-      if (!tidesOk) return { note: "Confira a tábua de maré antes de ir — os dados oficiais deste dia não estão no guia.", icon: <Waves className="size-4" /> };
-      if (wins.length) return { note: `Maré favorável prevista: ${wins.map((w) => `${hora(w.start)}–${hora(w.end)}`).join(" e ")}.`, icon: <Waves className="size-4" /> };
+      if (!tidesOk) return { note: "Confira a maré antes de ir — não há previsão para este dia no guia.", icon: <Waves className="size-4" /> };
+      if (wins.length) return { note: `Maré baixa prevista: ${wins.map((w) => `${hora(w.start)}–${hora(w.end)}`).join(" e ")}.`, icon: <Waves className="size-4" /> };
       return { alt: s.alternativa, icon: <Waves className="size-4" /> };
     }
     if (s.requer === "sem-chuva" && rainy) return { alt: s.alternativa ?? `Chance de chuva de ${wDay?.rainProb}% neste dia.`, icon: <CloudRain className="size-4" /> };

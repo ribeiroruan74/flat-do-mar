@@ -42,8 +42,6 @@ export type Distance = {
   faixa?: string;
 };
 
-export type Confirmavel<T> = { valor: T; confirmado: boolean; fonte: string };
-
 export type Category = "base" | "praias" | "comer" | "passeios" | "conveniencias" | "servicos";
 
 export type Place = {
@@ -57,17 +55,6 @@ export type Place = {
   mapsQuery: string;
   foto?: GuidePhoto;
   pendencias?: string[];
-};
-
-export type Restaurant = Place & {
-  especialidade: string | null;
-  horario?: Confirmavel<string>;
-  telefone?: Confirmavel<string>;
-  whatsapp?: Confirmavel<string>;
-  site?: string;
-  cardapio?: string;
-  /** aviso público relevante (ex.: estabelecimento fechado) */
-  aviso?: string;
 };
 
 const VERIFICADO_EM = "09/12/2026";
@@ -127,76 +114,6 @@ export const onze = {
   whatsappLabel: "+55 81 99352-8581",
   fonte: "Anfitriões do Flat do Mar",
 };
-
-export const restaurants: Restaurant[] = [
-  {
-    id: "beijupira",
-    nome: "Beijupirá Muro Alto",
-    categoria: "comer",
-    coords: [-8.4461252, -34.9870026],
-    especialidade: "Frutos do mar e cozinha autoral nordestina",
-    resumo: "Filial em Muro Alto de um dos restaurantes mais tradicionais de Porto de Galinhas, conhecido pelos pratos de peixe.",
-    distancia: aPe(420),
-    mapsQuery: "Beijupira Muro Alto, Estr. Ac. p/ Praia de Muro Alto e Camboa, Ipojuca - PE",
-    site: "https://www.beijupira.com.br/",
-    horario: { valor: "Quarta a domingo, 12h–23h; fechado segunda e terça", confirmado: false, fonte: `Google Maps, ${VERIFICADO_EM}` },
-    telefone: { valor: "(81) 98569-2195", confirmado: false, fonte: `Google Maps e viajenaviagem.com, ${VERIFICADO_EM}` },
-    pendencias: ["Confirmar horário com o restaurante", "Confirmar se o telefone atende por WhatsApp", "Foto autorizada do restaurante"],
-  },
-  {
-    id: "domingos",
-    nome: "Domingos Restaurante",
-    categoria: "comer",
-    coords: [-8.4467351, -34.9873161],
-    especialidade: "Frutos do mar e cozinha mediterrânea",
-    resumo: "Unidade de Muro Alto da casa conhecida em Porto de Galinhas pelo ambiente charmoso. Fica no 1º andar do Empório Muro Alto.",
-    distancia: aPe(364),
-    mapsQuery: "Domingos Restaurante, Empório Muro Alto, Ipojuca - PE",
-    horario: { valor: "Todos os dias, 12h–23h", confirmado: false, fonte: `Google Maps, ${VERIFICADO_EM}` },
-    telefone: { valor: "(81) 99705-8933", confirmado: false, fonte: `Google Maps, ${VERIFICADO_EM}` },
-    pendencias: ["Confirmar horário", "Confirmar WhatsApp", "Link do cardápio", "Foto autorizada"],
-  },
-  {
-    id: "tomassa",
-    nome: "Tomassa Pizzaria Artesanal",
-    categoria: "comer",
-    coords: [-8.4466153, -34.9872421],
-    especialidade: "Pizzas artesanais",
-    resumo: "Pizzaria no complexo do Empório Muro Alto, a poucos minutos a pé do condomínio.",
-    distancia: aPe(378),
-    mapsQuery: "Tomassa Pizzaria Muro Alto, Ipojuca - PE",
-    site: "https://tomassa.com.br/",
-    horario: { valor: "Todos os dias a partir das 16h", confirmado: false, fonte: `Google Maps, ${VERIFICADO_EM}` },
-    telefone: { valor: "(81) 99121-8383", confirmado: false, fonte: `Google Maps, ${VERIFICADO_EM}` },
-    pendencias: ["Confirmar horário", "Confirmar WhatsApp", "Foto autorizada"],
-  },
-  {
-    id: "kis-food",
-    nome: "KIS Food",
-    categoria: "comer",
-    coords: [-8.4468352, -34.9871947],
-    especialidade: null,
-    resumo: "Indicação dos anfitriões. Os detalhes deste endereço estão sendo confirmados.",
-    mapsQuery: "KIS Food Muro Alto, Ipojuca - PE",
-    pendencias: [
-      "Não localizado com este nome no Google Maps nem em buscas (09/12/2026)",
-      "Há um restaurante japonês 'Kisu – Muro Alto' no iFood com o mesmo endereço do Empório; confirmar se é o mesmo",
-      "Especialidade, coordenadas exatas, horário, contato e foto",
-    ],
-  },
-  {
-    id: "fat-brad",
-    nome: "Fat Brad Hamburgueria",
-    categoria: "comer",
-    coords: [-8.4466536, -34.9872987],
-    especialidade: "Hambúrgueres artesanais",
-    resumo: "Hamburgueria ao lado do Empório Muro Alto (loja 03).",
-    distancia: aPe(373),
-    mapsQuery: "Fat Brad Hamburgueria, Empório Muro Alto, Ipojuca - PE",
-    aviso: `O Google Maps indica este endereço como "temporariamente fechado" (consulta em ${VERIFICADO_EM}). Confirme antes de ir.`,
-    pendencias: ["Confirmar se reabriu", "Horário e contato", "Foto autorizada"],
-  },
-];
 
 /* ───────────── Praias ───────────── */
 
@@ -384,13 +301,12 @@ export const makiaPlace: Place = {
   mapsQuery: "Makia Beach Experience, Muro Alto, Ipojuca - PE",
 };
 
-export const mapPlaces: (Place | Restaurant)[] = [
+export const mapPlaces: Place[] = [
   makiaPlace,
   beaches.frente,
   beaches.cupe,
   beaches.muroAlto,
   { ...emporio },
-  ...restaurants.filter((r) => r.id !== "kis-food"),
   experiences.vila,
   experiences.jangada,
   experiences.maracaipe,
@@ -409,7 +325,7 @@ export const itineraries: { id: string; titulo: string; tom: string; passos: Ste
     passos: [
       { hora: "Manhã", t: "Café no Restaurante Onze", d: "Sem sair do condomínio, para começar o dia sem pressa." },
       { hora: "Maré baixa", t: "Piscinas naturais do Cupe", d: "Caminhe até o Pontal do Cupe na janela de maré baixa e observe os peixes.", requer: "mare-baixa", alternativa: "Sem maré favorável hoje: aproveite as piscinas e o rooftop do Makia e deixe o Cupe para outro dia." },
-      { hora: "Almoço", t: "Almoço por perto", d: "Beijupirá, Domingos e outras opções ficam a poucos minutos a pé." },
+      { hora: "Almoço", t: "Almoço por perto", d: "Há opções a poucos minutos a pé, no entorno do Empório Muro Alto." },
       { hora: "Tarde", t: "Lazer no Makia", d: "Piscinas, rooftop com vista para o mar e um descanso na varanda." },
       { hora: "Noite", t: "Passeio no centrinho", d: "Jantar, sorvete e lojinhas na Vila de Porto de Galinhas, a cerca de 9 km de carro." },
     ],
@@ -442,6 +358,6 @@ export const itineraries: { id: string; titulo: string; tom: string; passos: Ste
 export function pendencias() {
   const all: { item: string; pendencias: string[] }[] = [];
   const push = (p: { nome: string; pendencias?: string[] }) => p.pendencias?.length && all.push({ item: p.nome, pendencias: p.pendencias });
-  [...restaurants, beaches.frente, emporio, ...services].forEach(push);
+  [beaches.frente, emporio, ...services].forEach(push);
   return all;
 }

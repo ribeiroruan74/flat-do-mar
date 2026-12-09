@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { categoryLabels, type Place, type Restaurant } from "@/content/guia";
+import { categoryLabels, type Place } from "@/content/guia";
 import { fmtDistancia } from "@/lib/guia/time";
 import { mapsDirections } from "./ui";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-function popupHtml(p: Place | Restaurant) {
+function popupHtml(p: Place & { aviso?: string }) {
   const d = p.distancia;
   const dist = d
     ? `<p class="gm-dist">${esc(d.faixa ?? "≈ " + fmtDistancia(d.metros))} · ${d.modo === "a-pe" ? `${d.minutos} min a pé` : `~${d.minutos} min de carro`}</p>`
@@ -17,7 +17,7 @@ function popupHtml(p: Place | Restaurant) {
       ? `<p class="gm-dist">Ponto de partida</p>`
       : "";
   const mode = d?.modo === "a-pe" ? "walking" : "driving";
-  const aviso = "aviso" in p && p.aviso ? `<p class="gm-warn">${esc(p.aviso)}</p>` : "";
+  const aviso = p.aviso ? `<p class="gm-warn">${esc(p.aviso)}</p>` : "";
   return `
     <div class="gm-pop">
       <p class="gm-cat">${esc(categoryLabels[p.categoria])}</p>
@@ -28,7 +28,7 @@ function popupHtml(p: Place | Restaurant) {
     </div>`;
 }
 
-export default function LeafletMap({ places }: { places: (Place | Restaurant)[] }) {
+export default function LeafletMap({ places }: { places: Place[] }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);

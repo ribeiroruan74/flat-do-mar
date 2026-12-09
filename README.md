@@ -163,27 +163,19 @@ Concierge digital para quem já está hospedado: clima, maré, onde comer, praia
 ### Clima
 Open-Meteo, direto do navegador (sem chave), para as coordenadas da portaria do Makia, no fuso America/Recife. Cache de 30 min no `localStorage`; se a API falhar, a seção mostra aviso e botão “Tentar novamente”.
 
-### Marés — atualização anual
-Fonte: Marinha do Brasil (CHM), estação **Porto de Suape** — a estação oficial mais próxima (≈ 7 km em linha reta). Não há API oficial; por isso a base é um JSON estruturado.
+### Marés — automática, com prioridade para a tábua oficial
+1. **Tábua oficial (prioridade):** Marinha do Brasil (CHM), estação **Porto de Suape** — a estação oficial mais próxima (≈ 7 km em linha reta). Não há API oficial; a base é `public/data/mares/suape.json`. Quando ela cobre o dia atual, o site usa só ela.
+2. **Previsão automática (padrão hoje):** [Open-Meteo Marine API](https://open-meteo.com/en/docs/marine-weather-api) (`sea_level_height_msl`, passos de 15 min, 8 dias), chamada direto do navegador, sem chave, com cache de 3 h. Os horários de preamar/baixa-mar são extraídos da série. As alturas são relativas ao nível médio do mar (não à régua da tábua), e o site diz isso. As janelas das piscinas usam 1h30 antes e depois de cada baixa-mar com luz do dia.
 
-1. Baixe a tábua do ano em https://www.marinha.mil.br/chm/dados-do-segnav-publicacoes/tabuas-das-mares (estação Porto de Suape).
-2. Transcreva as preamares/baixa-mares num CSV `data,hora,altura` (ex.: `2027-01-01,03:12,0.2`).
-3. `node scripts/importar-mares.mjs suape-2027.csv` → valida, ordena e grava `public/data/mares/suape.json`.
-4. Faça o build e publique.
-
-Enquanto o JSON estiver vazio (situação atual), o site **não exibe nenhum horário**: mostra “dados indisponíveis” e o link da Marinha. O gráfico só liga extremos oficiais (curva cossenoidal entre eles). Janelas “favoráveis às piscinas” = maré ≤ 0,5 m com luz do dia (referência dos jangadeiros).
+Para importar a tábua oficial (opcional, anual): transcreva as preamares/baixa-mares de Suape num CSV `data,hora,altura` e rode `node scripts/importar-mares.mjs suape-2027.csv`. Com a tábua, as janelas passam a usar o critério dos jangadeiros (maré ≤ 0,5 m).
 
 ### O que só aparece depois de confirmado
-Em `src/content/guia.ts`, horário/telefone/WhatsApp de cada restaurante têm `confirmado: false`. Eles ficam guardados, mas **não aparecem** até você confirmar com a casa e trocar para `true`. A lista de pendências sai no console do navegador em modo de desenvolvimento (`console.table`).
+A lista de pendências sai no console do navegador em modo de desenvolvimento (`console.table`).
 
 ### Pendências do guia (09/12/2026)
 | Item | Situação |
 |---|---|
-| Tábua de marés 2026/2027 (Suape) | Site da Marinha bloqueou o acesso automático (verificação anti-robô). Importar com o script acima |
-| KIS Food | Não localizado com esse nome. Há um japonês “Kisu – Muro Alto” no iFood no endereço do Empório — confirmar se é o mesmo, especialidade e contato |
-| Fat Brad Hamburgueria | Google Maps indica “temporariamente fechado” — o site mostra o aviso |
-| Horários e telefones (Beijupirá, Domingos, Tomassa) | Coletados no Google Maps; ocultos até confirmação |
-| Fotos dos restaurantes | Nenhuma foto autorizada; os cards usam ícone. Pedir fotos aos estabelecimentos |
+| Tábua oficial de Suape | Opcional: o site já usa a previsão automática. O site da Marinha bloqueia acesso automático (verificação anti-robô) |
 | Acesso de pedestres à praia | Coordenada do ponto no mapa é aproximada; distância 300–350 m informada pelos anfitriões |
 | Farmácia e UPA | Confirmar horário, telefone e se a UPA funciona 24 h |
 | Empório Muro Alto | Confirmar condições de entrega/retirada no site |
