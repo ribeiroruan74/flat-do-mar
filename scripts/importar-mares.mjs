@@ -35,7 +35,10 @@ for (const f of files) {
   const lines = readFileSync(f, "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   lines.forEach((line, i) => {
     if (i === 0 && /data/i.test(line)) return;
-    const [d, h, a] = line.split(/[;,\t]/).map((s) => s.trim());
+    // Aceita ";" ou tab como separador; com "," aceita também vírgula decimal (ex.: 2026-12-09,03:12,2,3)
+    const parts = line.split(/[;\t]/).length >= 3 ? line.split(/[;\t]/) : line.split(",");
+    const [d, h, ...rest] = parts.map((s) => s.trim());
+    const a = rest.join(".");
     const alt = Number(String(a).replace(",", "."));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(h) || !Number.isFinite(alt) || alt < -1 || alt > 4) {
       throw new Error(`${f}:${i + 1}: linha inválida → "${line}"`);
