@@ -16,6 +16,7 @@ import { MapSection } from "@/components/guia/MapSection";
 import { Itineraries } from "@/components/guia/Itineraries";
 import { ServicesSection } from "@/components/guia/ServicesSection";
 import { HostContact } from "@/components/guia/HostContact";
+import { StaySection } from "@/components/guia/StaySection";
 import { guiaMeta } from "@/content/guia";
 
 const title = "Guia do hóspede · Flat do Mar | Muro Alto, Porto de Galinhas";
@@ -47,6 +48,7 @@ export default function GuiaPage() {
           <ExperiencesSection />
           <Wellness />
           <FlatSection />
+          <StaySection />
           <MapSection />
           <Itineraries />
           <HostContact />

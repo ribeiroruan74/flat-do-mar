@@ -743,6 +743,21 @@ export const massagem = {
   pendencias: ["Modalidades, duração, valores e horários", "Foto real do espaço de massagem do Makia"],
 };
 
+/* ───────────── Sua hospedagem ───────────── */
+
+export const wifi = {
+  rede: "flat do mar",
+  senha: "flatdomar211",
+};
+
+export const cuidado = {
+  titulo: "Cuide do nosso cantinho!",
+  paragrafos: [
+    "Queremos que você se sinta em casa! Pedimos apenas que cuide do nosso flat com o mesmo carinho que cuidaria da sua própria casa, mantendo os ambientes organizados e os itens em seus devidos lugares.",
+    "Assim, conseguimos proporcionar uma experiência ainda mais especial para você e para os próximos hóspedes.",
+  ],
+};
+
 /* ───────────── Seu flat ───────────── */
 
 /** Fotos reais da seção "Seu flat". Cadeiras, guarda-sol e acesso à praia: aguardando fotos dos anfitriões. */

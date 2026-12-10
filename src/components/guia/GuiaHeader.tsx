@@ -11,6 +11,7 @@ export const desktopNav = [
   { href: "#praias", label: "Praias" },
   { href: "#passeios", label: "Passeios" },
   { href: "#bem-estar", label: "Bem-estar" },
+  { href: "#hospedagem", label: "Wi-Fi" },
   { href: "#mapa", label: "Mapa" },
   { href: "#roteiros", label: "Roteiros" },
 ];

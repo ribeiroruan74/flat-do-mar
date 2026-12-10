@@ -38,7 +38,7 @@ export function Wellness() {
               </a>
             ) : null}
             <a
-              href={`https://wa.me/${anfitrioes.whatsapp}?text=${encodeURIComponent("Olá! Estou hospedado no Flat do Mar e gostaria de informações sobre a massagem no Makia.")}`}
+              href={`https://wa.me/${anfitrioes.whatsapp}?text=${encodeURIComponent(anfitrioes.mensagem)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="link-underline text-[0.92rem] font-medium text-sea"

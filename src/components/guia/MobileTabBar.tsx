@@ -5,7 +5,7 @@ import { Compass, House, Map, Waves } from "lucide-react";
 
 const tabs = [
   { id: "inicio", label: "Início", icon: House, sections: ["inicio", "hoje"] },
-  { id: "gastronomia", label: "Explorar", icon: Compass, sections: ["gastronomia", "praias", "passeios", "bem-estar", "seu-flat"] },
+  { id: "gastronomia", label: "Explorar", icon: Compass, sections: ["gastronomia", "praias", "passeios", "bem-estar", "seu-flat", "hospedagem"] },
   { id: "mare", label: "Marés", icon: Waves, sections: ["mare"] },
   { id: "mapa", label: "Mapa", icon: Map, sections: ["mapa", "roteiros", "anfitrioes", "servicos"] },
 ];
