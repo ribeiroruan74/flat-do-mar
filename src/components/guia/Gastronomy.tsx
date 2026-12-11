@@ -29,10 +29,10 @@ export function Gastronomy() {
 
         {/* Foto editorial + Onze */}
         <div className="mt-14 grid items-stretch gap-4 lg:grid-cols-12">
-          <ImageReveal className="relative min-h-[16rem] overflow-hidden rounded-[1.75rem] lg:col-span-7">
-            <GuideImg photo={onze.foto} sizes="(min-width: 1024px) 58vw, 100vw" className="absolute inset-0 h-full w-full object-cover" />
+          <ImageReveal className="relative min-h-[20rem] overflow-hidden rounded-[1.75rem] lg:col-span-6">
+            <GuideImg photo={onze.foto} sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
           </ImageReveal>
-          <Reveal className="flex flex-col justify-between rounded-[1.75rem] bg-sea p-7 text-paper md:p-10 lg:col-span-5">
+          <Reveal className="flex flex-col justify-between rounded-[1.75rem] bg-sea p-7 text-paper md:p-10 lg:col-span-6">
             <div>
               <p className="text-[0.72rem] font-semibold tracking-[0.24em] text-sand">NO CONDOMÍNIO</p>
               <h3 className="mt-4 text-[clamp(2rem,3.6vw,2.8rem)] font-[340] leading-tight">{onze.nome}</h3>

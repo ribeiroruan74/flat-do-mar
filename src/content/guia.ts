@@ -118,6 +118,7 @@ export const guidePhotos = {
   cupe: gp("guia-cupe", 1600, 1025, "Faixa de areia clara e mar verde-esmeralda com arrecifes na Praia do Cupe, com duas pessoas caminhando sob céu azul", "Vi Neves", "CC BY 2.0", "Praia do Cupe-PE.jpg"),
   peixe: gp("guia-peixe", 1600, 1067, "Peixe listrado nadando sobre o fundo de algas de uma piscina natural, visto através da água transparente", "Thewriter47", "CC BY-SA 3.0", "Aquário Natural.jpg"),
   arrecifes: gp("guia-arrecifes", 1600, 1132, "Praia de areia clara com a linha de arrecifes expostos na maré baixa e o mar azul ao fundo, em Muro Alto", "Bruno Lima / MTur Destinos", "Domínio público", "BRUNO LIMA PRAIA DE MURO ALTO IPOJUCA PE (9) (39776720770).jpg"),
+  quartoHero: { src: "flat-quarto-hero", widths: [640, 1188], width: 1188, height: 1940, alt: "Quarto do Flat do Mar com cama de casal arrumada, toalhas enroladas e peixes de madeira na parede" } as GuidePhoto,
   muroAlto: gp("guia-muro-alto", 1600, 1132, "Arrecifes cobertos de algas formando poças rasas na maré baixa da Praia de Muro Alto, com coqueiros ao fundo", "Bruno Lima / MTur Destinos", "Domínio público", "BRUNO LIMA PRAIA DE MURO ALTO IPOJUCA PE (40908731001).jpg"),
   sup: gp("guia-muro-alto-sup", 1600, 1132, "Pranchas de stand-up paddle, caiaque e um pequeno veleiro na areia de Muro Alto, com o mar calmo atrás", "Bruno Lima / MTur Destinos", "Domínio público", "BRUNO LIMA PRAIA DE MURO ALTO IPOJUCA PE (39098829100).jpg"),
   jangada: gp("guia-piscinas-jangada", 1600, 1132, "Jangada de vela branca ancorada sobre as piscinas naturais de Porto de Galinhas", "Bruno Lima / MTur Destinos", "Domínio público", "BRUNO LIMA PISCINAS NATURAIS DE PORTO DE GALINHAS IPOJUCA PE (27037766848).jpg"),
@@ -170,8 +171,8 @@ export const onze = {
   destaques: ["Café da manhã diariamente", "Consulte o restaurante para horários, cardápio e valores"],
   whatsapp: "5581993528581",
   whatsappLabel: "+55 81 99352-8581",
-  foto: { src: "makia-restaurante", widths: [640, 1024], width: 1024, height: 768, alt: "Salão do restaurante dentro do Makia, com mesas de madeira e luminárias de palha" } as GuidePhoto,
-  pendencias: ["Confirmar que a foto do restaurante do Makia (anúncio no Booking) é do Onze"],
+  foto: { src: "onze-cafe", widths: [798], width: 798, height: 858, alt: "Mesa de café da manhã do Onze Praia Restaurante, com suco de laranja, bolos, salada de frutas, ovos mexidos e cuscuz" } as GuidePhoto,
+  pendencias: [] as string[],
 };
 
 /** Contato dos anfitriões (WhatsApp direto). */

@@ -14,18 +14,18 @@ export function GuiaHero() {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 1.1, delay, ease },
   });
-  const photo = guidePhotos.muroAlto;
+  const photo = guidePhotos.quartoHero;
 
   return (
     <>
       <section id="inicio" aria-label="Boas-vindas" className="relative isolate overflow-hidden bg-sea-ink text-paper">
         <div className="absolute inset-0 -z-10">
           <motion.div className="h-full w-full" initial={reduce ? false : { scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 3, ease }}>
-            <GuideImg photo={photo} sizes="100vw" priority className="h-full w-full object-cover object-[50%_55%]" />
+            <GuideImg photo={photo} sizes="100vw" priority className="h-full w-full object-cover object-[68%_50%] md:object-[50%_52%]" />
           </motion.div>
         </div>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(15_42_50/0.45)_0%,rgb(15_42_50/0.1)_26%,rgb(15_42_50/0.3)_55%,rgb(15_42_50/0.88)_100%)]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(15_42_50/0.5)_0%,rgb(15_42_50/0.15)_55%,transparent_80%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(15_42_50/0.35)_0%,transparent_22%,rgb(15_42_50/0.12)_50%,rgb(15_42_50/0.82)_100%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(15_42_50/0.55)_0%,rgb(15_42_50/0.12)_50%,transparent_72%)]" />
 
         <div className="container-x flex min-h-[100svh] flex-col justify-end pb-28 pt-28 md:pb-24">
           <motion.p {...line(0.2)} className="text-[0.7rem] font-semibold tracking-[0.32em] text-paper [text-shadow:0_1px_12px_rgb(15_42_50/0.5)] md:text-[0.76rem]">
